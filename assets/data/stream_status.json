@@ -1,16 +1,11 @@
 {
-  "isLive": true,
-  "checkedAt": "2026-11-30T23:16:28Z",
-  "stream": {
-    "title": "Project: Snowblind | Frost's New Eyes See Through Walls",
-    "game": "Games + Demos",
-    "viewers": 0,
-    "startedAt": "2026-11-30T23:05:49Z"
-  },
+  "isLive": false,
+  "checkedAt": "2026-12-01T11:55:10Z",
+  "stream": null,
   "latestVod": {
-    "id": "2945664887",
-    "title": "Project: Snowblind | Frost's New Eyes See Through Walls",
-    "createdAt": "2026-11-30T23:05:55Z",
-    "lengthSeconds": 633
+    "id": "2941760066",
+    "title": "Dear Esther, Assemble with Care | Ghost Tale, Broken Camera",
+    "createdAt": "2026-11-26T23:11:10Z",
+    "lengthSeconds": 10222
   }
 }
