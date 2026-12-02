@@ -1,11 +1,6 @@
 {
   "isLive": false,
-  "checkedAt": "2026-12-01T11:55:10Z",
+  "checkedAt": "2026-12-02T10:12:33Z",
   "stream": null,
-  "latestVod": {
-    "id": "2941760066",
-    "title": "Dear Esther, Assemble with Care | Ghost Tale, Broken Camera",
-    "createdAt": "2026-11-26T23:11:10Z",
-    "lengthSeconds": 10222
-  }
+  "latestVod": null
 }
