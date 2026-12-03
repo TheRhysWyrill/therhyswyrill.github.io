@@ -1,6 +1,11 @@
 {
   "isLive": false,
-  "checkedAt": "2026-12-02T10:12:33Z",
+  "checkedAt": "2026-12-03T12:40:36Z",
   "stream": null,
-  "latestVod": null
+  "latestVod": {
+    "id": "2947496617",
+    "title": "The Lord of the Rings: The Fellowship of the Ring | Sneaking Past Ringwraiths in the Shire",
+    "createdAt": "2026-12-02T23:05:01Z",
+    "lengthSeconds": 20076
+  }
 }
