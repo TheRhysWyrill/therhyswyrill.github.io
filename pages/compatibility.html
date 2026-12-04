@@ -1,0 +1,37 @@
+---
+layout: null
+permalink: /compatibility/
+hide: true
+sitemap: false
+---
+
+{% comment %}
+  The table used to answer at both /compatibility/ and
+  /compatibility/custom-build/. Only the second URL exists now, so old
+  bookmarks and external links land here and are sent on.
+
+  Deliberately NOT the site layout: a redirect page should paint nothing but
+  the fallback link, so it carries no navbar, fonts or stylesheet. The meta
+  refresh does the work with JavaScript off; the script keeps the query string
+  and #hash, which a meta refresh would drop (the table reads both for platform
+  and game deep links).
+{% endcomment %}<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, follow">
+<title>Is It Playable? | {{ site.title }}</title>
+<link rel="canonical" href="{{ '/compatibility/custom-build/' | absolute_url }}">
+<meta http-equiv="refresh" content="0; url={{ '/compatibility/custom-build/' | relative_url }}">
+</head>
+<body>
+<p>This page has moved to <a href="{{ '/compatibility/custom-build/' | relative_url }}">Is It Playable? Custom PC Build</a>.</p>
+<script>
+(function () {
+	var target = "{{ '/compatibility/custom-build/' | relative_url }}";
+	window.location.replace(target + window.location.search + window.location.hash);
+})();
+</script>
+</body>
+</html>

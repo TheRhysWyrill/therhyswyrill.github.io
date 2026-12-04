@@ -1,0 +1,82 @@
+name: Update Cover Art Index
+
+on:
+  # Run it by hand after adding games to the sheets, or when matching changes.
+  # Tick "refresh" to re-resolve every title instead of only the new ones.
+  workflow_dispatch:
+    inputs:
+      refresh:
+        description: 'Re-resolve every title (slow; use after changing the matching rules)'
+        type: boolean
+        default: false
+
+  # Daily: a handful of titles are added to the sheets most days, and each
+  # one without an entry shows up as a missing cover until the next run.
+  schedule:
+    - cron: '0 4 * * *'
+
+permissions:
+  contents: write
+
+jobs:
+  update-covers:
+    runs-on: ubuntu-latest
+    # A cold run is ~3,300 titles at four requests a second, and a title that
+    # finds nothing costs several searches; anything close to this budget means
+    # IGDB is stalling, not that more work is coming. The daily runs after the
+    # first only look up the handful of titles new to a sheet, so they finish in
+    # a couple of minutes.
+    timeout-minutes: 60
+
+    steps:
+    - name: Checkout Repository
+      uses: actions/checkout@v4
+
+    # The script is standard library only, so there is nothing to install.
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: '3.x'
+
+    # Credentials live in Settings -> Secrets and variables -> Actions:
+    # TWITCH_CLIENT_ID and TWITCH_CLIENT_SECRET from a free app at
+    # https://dev.twitch.tv/console/apps (IGDB uses Twitch accounts for auth).
+    - name: Fetch Cover Art
+      env:
+        TWITCH_CLIENT_ID: ${{ secrets.TWITCH_CLIENT_ID }}
+        TWITCH_CLIENT_SECRET: ${{ secrets.TWITCH_CLIENT_SECRET }}
+        REFRESH: ${{ github.event.inputs.refresh }}
+      run: |
+        if [ "$REFRESH" = "true" ]; then
+          python fetch_covers.py --refresh
+        else
+          python fetch_covers.py
+        fi
+
+    - name: Commit and Push Changes
+      run: |
+        git config --global user.name "github-actions[bot]"
+        git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+        git add assets/data/covers_iip.json
+        if git diff --staged --quiet; then
+          echo "No cover changes. Skipping commit."
+        else
+          git commit -m "chore: auto-update IGDB cover index [skip ci]"
+          # Another run, or a hand push, can land on master while this job
+          # works: rebase onto whatever is there and retry instead of failing.
+          for attempt in 1 2 3 4 5; do
+            git fetch --quiet origin master
+            if ! git rebase --quiet origin/master; then
+              echo "Could not rebase onto origin/master."
+              exit 1
+            fi
+            if git push --quiet origin HEAD:master; then
+              echo "Pushed on attempt $attempt."
+              exit 0
+            fi
+            echo "Push attempt $attempt rejected; retrying in $((attempt * 5))s."
+            sleep $((attempt * 5))
+          done
+          echo "Could not push after 5 attempts."
+          exit 1
+        fi

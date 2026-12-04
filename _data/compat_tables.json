@@ -1,0 +1,67 @@
+{
+  "hosts": {
+    "7950x": "https://docs.google.com/spreadsheets/d/e/2PACX-1vS8WCGQqGmcBqDZ1mIvuanPSjkFWIKeVK54FVefiNPSqu5q-IL4XrE8A2mYzrEoWH6CVpwvyEsDJ8EV/pub",
+    "beelink-gtr6": "https://docs.google.com/spreadsheets/d/e/2PACX-1vT9MSYRbC9YX4oQleEzQ-SQBCawlYjQvb9G5LWSShCJ2pTG7kUR029fE0KmiOaLFykkyvVRmIZhl9Ut/pub",
+    "series-x-s": "https://docs.google.com/spreadsheets/d/e/2PACX-1vSOzAVkDD2kDy83CZ69NOAaiWxMxVHjDe6k4E1rBVZ2-f0IT-fwYFsGow1kLOKqN10o7nNGEoK-33Iz/pub"
+  },
+  "platforms": {
+    "7950x": {
+      "3ds": { "name": "NINTENDO 3DS", "gid": "989513195" },
+      "gamecube_wii": { "name": "GAMECUBE / WII", "gid": "722868656" },
+      "nintendo_switch": { "name": "NINTENDO SWITCH", "gid": "412405791" },
+      "ps2": { "name": "PS2", "gid": "2142455474" },
+      "ps3": { "name": "PS3", "gid": "223480540" },
+      "ps4": { "name": "PS4", "gid": "1869087751" },
+      "ps5": { "name": "PS5", "gid": "83107815" },
+      "psvita": { "name": "PS VITA", "gid": "1379946484" },
+      "steamos": { "name": "SteamOS", "gid": "441094204" },
+      "wii_u": { "name": "WII U", "gid": "84424098" },
+      "xbox": { "name": "XBOX", "gid": "91761340" },
+      "xbox_360": { "name": "XBOX 360", "gid": "1207700995" }
+    },
+    "beelink-gtr6": {
+      "3ds": { "name": "NINTENDO 3DS", "gid": "989513195" },
+      "gamecube_wii": { "name": "GAMECUBE / WII", "gid": "722868656" },
+      "linux": { "name": "BAZZITE", "gid": "441094204" },
+      "nintendo_switch": { "name": "NINTENDO SWITCH", "gid": "412405791" },
+      "ps2": { "name": "PS2", "gid": "2142455474" },
+      "ps3": { "name": "PS3", "gid": "223480540" },
+      "ps4": { "name": "PS4", "gid": "1869087751" },
+      "psvita": { "name": "PS VITA", "gid": "1379946484" },
+      "wii_u": { "name": "WII U", "gid": "84424098" },
+      "xbox": { "name": "XBOX", "gid": "91761340" },
+      "xbox_360": { "name": "XBOX 360", "gid": "1207700995" }
+    },
+    "series-x-s": {
+      "dreamcast": { "name": "DREAMCAST", "gid": "1337528433" },
+      "gamecube_wii": {
+        "name": "GAMECUBE / WII",
+        "gid": "224710146",
+        "emulator": "Dolphin",
+        "sources": [
+          { "gid": "2104473444", "emulator": "Dolphin (RetroArch)" }
+        ]
+      },
+      "n64": { "name": "NINTENDO 64", "gid": "1762924517" },
+      "nds": { "name": "NINTENDO DS", "gid": "1817409901" },
+      "ps1": { "name": "PS1", "gid": "443338662" },
+      "ps2": {
+        "name": "PS2",
+        "gid": "583585920",
+        "emulator": "XBSX2",
+        "sources": [
+          { "gid": "308749099", "emulator": "LRPS2" }
+        ]
+      },
+      "psp": { "name": "PSP", "gid": "116405897" },
+      "saturn": { "name": "SEGA SATURN", "gid": "455973023" },
+      "xbox_360": { "name": "XBOX 360", "gid": "1315464648" },
+      "nintendo_switch": { "name": "NINTENDO SWITCH", "gid": "169579040" },
+      "nintendo_3ds": { "name": "NINTENDO 3DS", "gid": "143059071" },
+      "playstation_3": { "name": "PS3", "gid": "361805056" },
+      "playstation_5": { "name": "PS5", "gid": "325849879" },
+      "wii_u": { "name": "WII U", "gid": "892219461" },
+      "xbox": { "name": "XBOX", "gid": "823143455" }
+    }
+  }
+}
