@@ -1,0 +1,135 @@
+{% comment %}
+  Shared shell for the three hardware pages.
+
+  They are the same table with a different rig key, which compat-table.js reads
+  off data-rig. The 7950X table is the Custom PC Build page, the entry in the
+  machine dropdown. The other two machines sit under it and are reached from
+  the same dropdown.
+
+  Params: rig (7950x / beelink-gtr6 / series-x-s), heading, report ("true" to
+  show the report form, which is only on the Series X/S page).
+{% endcomment %}
+<div class="compat-page" data-rig="{{ include.rig }}">
+
+	<div class="compat-page-head">
+		<h1 class="compat-page-title">{{ include.heading }}</h1>
+		<div class="compat-tested-bar" id="compat-tested-bar" aria-live="polite">
+			<span class="compat-tested-text" id="compat-tested-text">Counting tested games…</span>
+			<div class="compat-tested-track"><div class="compat-tested-fill" id="compat-tested-fill" style="width: 0%;"></div></div>
+		</div>
+	</div>
+
+	<div class="excel-tabs"></div>
+	<select id="mobile-platform-select" class="compat-mobile-platform-select"></select>
+	<div class="compat-actions-row">
+		{% comment %}
+		  The spec/config badges are built by compat-table.js with the rest of
+		  the table and moved into this slot, so the machine they describe sits
+		  on the same row as the buttons rather than over the table.
+		{% endcomment %}
+		<div class="dt-meta-badges" id="compat-meta-badges"></div>
+		<div class="compat-actions-buttons">
+			<a class="compat-support-btn" href="https://ko-fi.com/trw95" target="_blank" rel="noopener">
+				<i class="fas fa-mug-hot" aria-hidden="true"></i> Support
+			</a>
+			{% if include.report == 'true' %}
+			<button type="button" id="compat-report-btn" class="compat-report-btn">
+				<i class="fas fa-plus" aria-hidden="true"></i> Report a result
+			</button>
+			{% endif %}
+		</div>
+	</div>
+	<div id="table-workspace-wrapper"></div>
+
+	<div class="compat-intro-root" id="compat-intro-root" hidden>
+		<div class="compat-panel-backdrop" data-compat-intro-close></div>
+		<div class="compat-intro-dialog" role="dialog" aria-modal="true" aria-labelledby="compat-intro-title">
+			<button type="button" class="compat-panel-close" data-compat-intro-close aria-label="Close introduction">&times;</button>
+			<h2 class="compat-intro-title" id="compat-intro-title">{{ include.heading }}</h2>
+			<p class="compat-intro-text">
+				Select a platform tab to view game emulation status. Use the search bar to narrow down titles.
+			</p>
+			<p class="compat-intro-text">
+				Everything in the table is a matter of opinion. What is &ldquo;Playable with Issues&rdquo; for me might be
+				&ldquo;Playable&rdquo; for you, and vice versa.
+			</p>
+			<div class="compat-intro-actions">
+				<button type="button" class="compat-intro-dismiss" data-compat-intro-close>Got it</button>
+			</div>
+		</div>
+	</div>
+
+	<script src="{{ '/assets/js/tested-counter.js' | relative_url }}?v=6" defer></script>
+	<script>
+		(function () {
+			function renderBar(d) {
+				if (!d || !(d.tested > 0) && !(d.backlog > 0)) return;
+				var total = d.tested + d.backlog;
+				var pct = total > 0 ? Math.round(d.tested / total * 100) : 0;
+				document.getElementById('compat-tested-text').innerHTML =
+					'<strong>' + d.tested.toLocaleString('en-GB') + '</strong> games tested across ' + d.platforms.length +
+					' platforms &nbsp;·&nbsp; ' + d.backlog.toLocaleString('en-GB') + ' still to be tested';
+				document.getElementById('compat-tested-fill').style.width = pct + '%';
+			}
+			document.addEventListener('compat-tested-count', function (e) { renderBar(e.detail); });
+			if (window.__compatTestedDetails) renderBar(window.__compatTestedDetails);
+		})();
+
+		(function () {
+			// One key for the whole site: the introduction explains the table,
+			// which is the same table on every rig, so it is worth showing once
+			// rather than once per machine.
+			var KEY  = 'compat-intro-seen';
+			var root = document.getElementById('compat-intro-root');
+			if (!root) return;
+
+			function seen() {
+				try { return window.localStorage.getItem(KEY) === '1'; }
+				catch (e) { return true; }
+			}
+
+			function close() {
+				root.classList.remove('is-open');
+				window.setTimeout(function () {
+					if (!root.classList.contains('is-open')) root.hidden = true;
+				}, 220);
+				try { window.localStorage.setItem(KEY, '1'); } catch (e) {}
+			}
+
+			root.querySelectorAll('[data-compat-intro-close]').forEach(function (el) {
+				el.addEventListener('click', close);
+			});
+
+			document.addEventListener('keydown', function (e) {
+				if ((e.key === 'Escape' || e.keyCode === 27) && !root.hidden) close();
+			});
+
+			if (!seen()) {
+				root.hidden = false;
+				void root.offsetWidth;
+				root.classList.add('is-open');
+			}
+		})();
+	</script>
+
+	{% comment %}
+	  The tab list. Jekyll inlines _data/compat_tables.json here, and
+	  fetch_sheets.py reads the same file for the snapshots, so a tab cannot be
+	  in one and missing from the other: without that, a tab added to only one
+	  side would quietly fall back to a live CSV.
+	{% endcomment %}
+	<script>window.__compatTables = {{ site.data.compat_tables | jsonify }};</script>
+
+	<link rel="preconnect" href="https://code.jquery.com" crossorigin>
+	<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+	{% comment %}
+	  jQuery and PapaParse stay on their CDNs (both are used heavily by the
+	  table script), but all three are deferred: the table needs them, the first
+	  paint does not. compat-table.js was a 29 KB inline block until it moved
+	  out to a file, so it is cached between visits and no longer blocks the
+	  parser behind a third-party round trip.
+	{% endcomment %}
+	<script src="https://code.jquery.com/jquery-3.6.0.min.js" defer></script>
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js" defer></script>
+	<script src="{{ '/assets/js/compat-table.js' | relative_url }}?v=49" defer></script>
+</div>

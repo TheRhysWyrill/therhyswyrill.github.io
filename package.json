@@ -1,0 +1,30 @@
+{
+  "name": "the-playability-report",
+  "version": "2.5.1",
+  "description": "Source of The Playability Report: game reviews, Is It Playable? checks and archive statistics, built with Jekyll for GitHub Pages.",
+  "scripts": {
+    "test:e2e": "playwright test --config .github/cli/playwright.config.ts",
+    "playwright:install": "playwright install --with-deps",
+    "server": "http-server _site -p 4000 -c-1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/TheRhysWyrill/therhyswyrill.github.io.git"
+  },
+  "keywords": [
+    "jekyll"
+  ],
+  "author": "sylhare",
+  "license": "MIT",
+  "bugs": {
+    "url": "https://github.com/TheRhysWyrill/therhyswyrill.github.io/issues"
+  },
+  "homepage": "https://therhyswyrill.github.io/",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.48.0",
+    "http-server": "^14.1.1"
+  }
+}
