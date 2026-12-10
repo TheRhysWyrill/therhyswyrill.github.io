@@ -1,0 +1,45 @@
+name: Check Archive and Genre Pages
+
+# Two sets of pages are written by scripts rather than by the build: the
+# reviews archive pages and the genre landing pages. Both are checked here.
+#
+# The archive is paged by real pages under /reviews/page/N/, and those stubs
+# come from generate_archive_pages.py, not from the build. Adding reviews
+# does not rebuild them on its own: once page 32 fills up, the oldest reviews
+# would sit past the last built page and only be reachable with script. This
+# fails the push that caused it, so the set gets refreshed instead of quietly
+# dropping reviews off the end.
+#
+# The genre landing pages under /genres/ come from generate_genre_pages.py in
+# the same way: a genre that gains or loses reviews gets a page, updates its
+# list, or drops below the threshold and loses one. Both sets are checked here.
+#
+# To fix a failure: run the script the failing step names, then commit what it
+# wrote. Nothing to install here: both scripts are standard library only.
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  generated-pages:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+
+      - name: Archive page stubs match the review count
+        run: python generate_archive_pages.py --check
+
+      - name: Genre landing pages match the review counts
+        run: python generate_genre_pages.py --check

@@ -374,6 +374,16 @@
       return { base: cleanTitle, num: 1 };
     }
 
+    // Equal keys get the same order the page markup has: URL ascending, which
+    // is what the build's date groups use. Without this, a tie falls back to
+    // the order the cards happen to sit in, and that starts with this page's
+    // cards rather than the first page's.
+    function compareHref(a, b) {
+      const ha = a.getAttribute("href") || "";
+      const hb = b.getAttribute("href") || "";
+      return ha < hb ? -1 : ha > hb ? 1 : 0;
+    }
+
     function sortDOMCards() {
       const parentContainer = document.querySelector(".archive-grid");
       const currentCards = document.querySelectorAll(".game-archive-card");
@@ -385,13 +395,13 @@
         if (sortBy === "date-desc" || sortBy === "date-asc") {
           const dateA = new Date(a.dataset.date || "2000-01-01");
           const dateB = new Date(b.dataset.date || "2000-01-01");
-          return sortBy === "date-desc" ? dateB - dateA : dateA - dateB;
+          return (sortBy === "date-desc" ? dateB - dateA : dateA - dateB) || compareHref(a, b);
         } 
         
         if (sortBy === "release-desc" || sortBy === "release-asc") {
           const yearA = parseInt(a.dataset.year, 10) || 0;
           const yearB = parseInt(b.dataset.year, 10) || 0;
-          return sortBy === "release-desc" ? yearB - yearA : yearA - yearB;
+          return (sortBy === "release-desc" ? yearB - yearA : yearA - yearB) || compareHref(a, b);
         }
 
         if (sortBy === "alpha-asc" || sortBy === "alpha-desc") {
@@ -401,9 +411,9 @@
           if (itemA.base < itemB.base) return sortBy === "alpha-asc" ? -1 : 1;
           if (itemA.base > itemB.base) return sortBy === "alpha-asc" ? 1 : -1;
           
-          return sortBy === "alpha-asc" ? itemA.num - itemB.num : itemB.num - itemA.num;
+          return (sortBy === "alpha-asc" ? itemA.num - itemB.num : itemB.num - itemA.num) || compareHref(a, b);
         }
-        return 0;
+        return compareHref(a, b);
       });
 
       sortedCardsArray.forEach(card => parentContainer.appendChild(card));

@@ -1,7 +1,18 @@
 <div class="archive-container" data-archive-page="{{ include.archive_page | default: 1 }}">
     {% assign archive_page = include.archive_page | default: 1 %}
     {% assign archive_page_size = site.reviews_archive_page_size | default: 20 %}
-    {% assign all_reviews = site.pages | where: "layout", "review" | sort: "date" | reverse %}
+    {% comment %}
+      Date descending, then URL ascending inside each date. A plain
+      `sort: "date" | reverse` leaves reviews that share a date in whatever
+      order the sort happened to leave them, and that differs between the
+      local Jekyll and the one GitHub Pages runs. Sorting the URLs first makes
+      every date group fixed, so both builds put the same reviews on the same
+      pages. Keep this in step with pages/reviews-cards.json.
+    {% endcomment %}
+    {% assign reviews_by_url = site.pages | where: "layout", "review" | sort: "url" %}
+    {% assign review_days = reviews_by_url | group_by_exp: "r", "r.date" | sort: "name" | reverse %}
+    {% assign all_reviews = "" | split: "," %}
+    {% for day in review_days %}{% assign day_items = day.items | sort: "url" %}{% assign all_reviews = all_reviews | concat: day_items %}{% endfor %}
     {% assign archive_total = all_reviews.size %}
     {% assign archive_pages = archive_total | plus: archive_page_size | minus: 1 | divided_by: archive_page_size %}
     {% assign archive_offset = archive_page | minus: 1 | times: archive_page_size %}

@@ -19,7 +19,15 @@ permalink: /reviews-cards.json
   _includes/review-card.html's `compact` variant field for field.
 {% endcomment %}
 [
-{%- assign all_reviews = site.pages | where: "layout", "review" | sort: "date" | reverse -%}
+{%- comment -%}
+  Date descending, then URL ascending inside each date: the same order
+  _includes/reviews-archive.html builds. A plain date sort leaves equal dates
+  in an order that differs between Jekyll versions. Keep the two in step.
+{%- endcomment -%}
+{%- assign reviews_by_url = site.pages | where: "layout", "review" | sort: "url" -%}
+{%- assign review_days = reviews_by_url | group_by_exp: "r", "r.date" | sort: "name" | reverse -%}
+{%- assign all_reviews = "" | split: "," -%}
+{%- for day in review_days -%}{%- assign day_items = day.items | sort: "url" -%}{%- assign all_reviews = all_reviews | concat: day_items -%}{%- endfor -%}
 {%- for review in all_reviews -%}
 {"url":{{ review.url | jsonify }},"image":{{ review.image | default: "" | jsonify }},"title":{{ review.game_title | jsonify }},"summary":{{ review.summary | default: "" | jsonify }},"platform":{{ review.platform | jsonify }},"genre":{{ review.genre | default: "" | jsonify }},"year":{{ review.release_year | jsonify }},"verdict":{{ review.verdict | jsonify }},"date":{{ review.date | default: "2000-01-01" | jsonify }},"date_label":{{ review.date | date: "%b %d, %Y" | jsonify }}}
 {%- unless forloop.last -%},{%- endunless -%}
