@@ -111,28 +111,32 @@ test('newest-first sorts dated videos descending', async ({ page }) => {
 test('oldest-first is the reverse of newest-first and really reorders', async ({ page }) => {
   await page.goto(VAULT_URL);
   await page.waitForFunction(() => document.querySelectorAll('.media-card h4').length > 0);
-  const data = await (await page.request.get('/assets/data/videos_trw.json')).json();
-  const dateByTitle = new Map(data.map((v: any) => [v.title, v.published || '']));
+
+  // The tab is one numbered series: the newer entries are videos ("Complete
+  // Journey #876", dated by the fetcher) and the older ones are playlists
+  // ("Complete Playthrough #1", date interpolated from their neighbours).
+  // videos_trw.json only lists titles for the video half, so the number in
+  // the title is the part every card carries: newest must fall, oldest climb.
+  const numberOf = (title: string) => Number((title.match(/#(\d+)/g) || []).pop()?.slice(1));
+  const gridNumbers = async () => (await page.locator('.media-card h4').allInnerTexts()).map(numberOf);
 
   await page.selectOption('#vault-sort', 'newest');
-  const newestTitles = await page.locator('.media-card h4').allInnerTexts();
+  const newest = await gridNumbers();
+  expect(newest.every(Number.isFinite)).toBe(true);
+  for (let i = 1; i < newest.length; i++) expect(newest[i - 1]).toBeGreaterThan(newest[i]);
 
   await page.selectOption('#vault-sort', 'oldest');
   // The control has to visibly change the grid, not just its own value: a
   // comparator fed no dates used to return 0 for every pair and no-op.
-  await expect
-    .poll(async () => (await page.locator('.media-card h4').allInnerTexts())[0])
-    .not.toBe(newestTitles[0]);
+  await expect.poll(async () => (await gridNumbers())[0]).not.toBe(newest[0]);
 
-  const oldestTitles = await page.locator('.media-card h4').allInnerTexts();
-  const dated = oldestTitles.map((t) => dateByTitle.get(t) || '').filter(Boolean);
-  expect(dated.length).toBeGreaterThan(0);
-  for (let i = 1; i < dated.length; i++) expect(dated[i - 1] <= dated[i]).toBe(true);
+  const oldest = await gridNumbers();
+  expect(oldest.every(Number.isFinite)).toBe(true);
+  for (let i = 1; i < oldest.length; i++) expect(oldest[i - 1]).toBeLessThan(oldest[i]);
 
-  // Undated uploads cannot be placed in a date order, so they must all sink
-  // past the dated ones rather than scattering through the results.
-  const undatedIdx = oldestTitles.map((t) => (dateByTitle.get(t) ? 0 : 1));
-  expect(undatedIdx.indexOf(1)).toBe(-1);
+  // And the two ends really are opposite ends of the same series.
+  expect(oldest[0]).toBeLessThan(newest[newest.length - 1]);
+
   await page.evaluate(() => localStorage.removeItem('vault_sort'));
 });
 
@@ -404,7 +408,9 @@ test('a genre landing page counts exactly the reviews the archive filters to', a
   // Same genre, counted the way the archive's own dropdown counts it.
   await page.goto(REVIEWS_URL + '?genre=Horror');
   await waitForArchive(page);
-  await expect(page.locator('#reviews-result-count')).toContainText(`${shown} reviews match`);
+  // The line leads with the range on screen ("Showing 1 to 20 of 65 matching
+  // reviews"), so match the total and its wording rather than a fixed prefix.
+  await expect(page.locator('#reviews-result-count')).toContainText(new RegExp(`${shown} matching review`));
   // Every visible card carries the genre, and Horror must not have swallowed
   // the Survival Horror reviews (a substring match used to do exactly that).
   const genres = await page.locator('.game-archive-card:visible').evaluateAll((els) =>
@@ -506,7 +512,7 @@ test('genres below the threshold get a page and the dropdown still lists them', 
   const shown = await page.locator('.game-archive-card:visible').count();
   expect(shown).toBeGreaterThan(0);
   await expect(page.locator('#reviews-result-count')).toContainText(
-    `${shown} review${shown === 1 ? '' : 's'} match`
+    `${shown} matching review${shown === 1 ? '' : 's'}`
   );
 });
 
@@ -527,13 +533,22 @@ test('the embed card renders the requested review and links to the full page', a
 });
 
 test('the embed card keeps the hedged verdicts distinguishable', async ({ page }) => {
-  // Only 11 of 413 reviews aren't a clean yes, so this is the case most
+  // Only a handful of reviews are not a clean yes, so this is the case most
   // likely to collapse all three verdicts into one green pill.
   await page.goto('/embed/?game=spirit-roots');
   await expect(page.locator('.embed-verdict')).toContainText('Not Recommended');
   await expect(page.locator('.embed-verdict')).toContainText('✗');
 
-  await page.goto('/embed/?game=103');
+  // Take the slug from the archive, not from memory: 103 was hedged when this
+  // test was written and is recommended now, so a fixed slug goes stale.
+  await page.goto('/reviews/?verdict=not-sure');
+  await waitForArchive(page);
+  // The filter hides the other cards rather than removing them, so `.first()`
+  // would hand back a hidden recommended card.
+  const href = await page.locator('a.game-archive-card:visible').first().getAttribute('href');
+  const slug = href!.split('/').filter(Boolean).pop();
+
+  await page.goto(`/embed/?game=${slug}`);
   await expect(page.locator('.embed-verdict')).toContainText('Not Sure');
   await expect(page.locator('.embed-verdict')).toContainText('–');
 });

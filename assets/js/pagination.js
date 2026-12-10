@@ -19,16 +19,24 @@
 (function () {
     'use strict';
 
-    function createNavButton(config, text, targetPage, isDisabled) {
+    function createNavButton(config, text, targetPage, isDisabled, label) {
         const btn = document.createElement("button");
+        btn.type = "button";
         btn.className = "pagination-btn";
+        // The chevrons are « and », which a screen reader reads as punctuation,
+        // so every button carries its own name.
+        btn.setAttribute("aria-label", label || "Page " + text);
 
         const isActive = targetPage === config.currentPage && !isDisabled;
         if (isActive) {
             btn.classList.add("is-active");
+            btn.setAttribute("aria-current", "page");
         }
         if (isDisabled) {
             btn.classList.add("is-disabled");
+            // A real disabled button leaves the tab order. A class alone left
+            // it focusable and did nothing when pressed.
+            btn.disabled = true;
         } else if (targetPage !== config.currentPage) {
             btn.addEventListener("click", () => config.onPageChange(targetPage));
         }
@@ -85,7 +93,7 @@
         };
 
         // 1. Chevron left
-        container.appendChild(createNavButton(config, "«", options.currentPage - 1, options.currentPage === 1));
+        container.appendChild(createNavButton(config, "«", options.currentPage - 1, options.currentPage === 1, "Previous page"));
 
         // 2. Page numbers and structural ellipses
         let lastPageNum = 0;
@@ -102,6 +110,6 @@
         });
 
         // 3. Chevron right
-        container.appendChild(createNavButton(config, "»", options.currentPage + 1, options.currentPage === options.totalPages));
+        container.appendChild(createNavButton(config, "»", options.currentPage + 1, options.currentPage === options.totalPages, "Next page"));
     };
 })();

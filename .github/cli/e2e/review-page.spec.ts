@@ -54,8 +54,17 @@ test('"More like this" is no longer capped at the old 800px strip', async ({ pag
   await page.setViewportSize({ width: 1600, height: 900 });
   await page.goto(REVIEW_URL);
   const section = page.locator('.related-reviews');
-  const maxWidth = await section.evaluate((el) => parseInt(getComputedStyle(el).maxWidth, 10));
-  expect(maxWidth).toBeGreaterThanOrEqual(1100);
+  // The cap is gone rather than raised: max-width is `none`, so the strip fills
+  // the article box and shares the prose's edges. Measure that, not a number.
+  const box = await section.evaluate((el) => ({
+    maxWidth: getComputedStyle(el).maxWidth,
+    width: el.getBoundingClientRect().width,
+    parentWidth: el.parentElement!.getBoundingClientRect().width,
+  }));
+  expect(box.maxWidth).toBe('none');
+  expect(box.width).toBeGreaterThan(1100);
+  // All that separates them is the article box's own padding.
+  expect(box.parentWidth - box.width).toBeLessThan(60);
 
   const widths = await section
     .locator('.game-archive-card')

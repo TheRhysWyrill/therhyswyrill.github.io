@@ -2442,24 +2442,12 @@ body:has(.reviews-header-container) .reviews-header-container {
     line-height: 18px !important;
 }
 
-/* Search-hit highlighting inside card summaries + body-match badge */
+/* Search-hit highlighting inside card titles */
 mark.search-hit {
     background: rgba(167, 122, 255, 0.35);
     color: #fff;
     border-radius: 3px;
     padding: 0 2px;
-}
-
-.body-match-badge {
-    display: inline-block;
-    margin: 2px 0 4px 0;
-    font-size: 12px;   
-    line-height: 13px; 
-    color: #a78bfa;
-    background: rgba(124, 58, 237, 0.14);
-    border: 1px solid rgba(167, 122, 255, 0.35);
-    border-radius: 999px;
-    padding: 2px 9px;
 }
 
 /* Review hero cover.
@@ -2544,6 +2532,7 @@ mark.search-hit {
 
 .pagination-btn {
     display: flex !important;
+    text-decoration: none !important;
     justify-content: center !important;
     align-items: center !important;
     min-width: 40px;
@@ -6404,11 +6393,10 @@ body:has(.reviews-header-container) .active-chips {
 }
 
 
-/* --- Reviews archive: hover detail ----------------------------------------
-   A banner card keeps the name, verdict, platform and written date visible.
-   The summary and the genre/year pills ride over the lower half of the art
-   and fade in on hover or keyboard focus, so the card never changes height
-   and the grid cannot jump when the pointer crosses it. */
+/* --- Reviews archive: card detail -----------------------------------------
+   A banner card keeps the name, verdict, platform, genre, year, summary and
+   written date visible, with nothing behind a hover, so the grid reads the
+   same on a phone as on a desktop. */
 .archive-card-hover-meta { display: none; }
 
 html body .archive-container .archive-grid .game-archive-card--compact {
@@ -6424,40 +6412,21 @@ html body .archive-container .archive-grid .game-archive-card--compact {
         gap: 6px !important;
     }
 
+    /* Two lines of title at every width, as the desktop grid already does:
+       a one-line title would otherwise make its whole row shorter than the
+       next one. */
     h3.archive-card-title {
-        min-height: 0 !important;
+        min-height: 40px !important;
         margin: 0 !important;
     }
 
-    /* The written date sits centred under the title, the way the homepage
-       and "More like this" cards show it. */
+    /* The written date sits centred under the summary, the way the homepage
+       and "More like this" cards show it. margin-top:auto pins it to the
+       bottom of the card, so every card in a row ends on the same line even
+       when one title or summary runs longer. */
     .archive-card-inline-date {
-        margin-top: 0 !important;
+        margin-top: auto !important;
         justify-content: center !important;
-    }
-
-    .archive-card-reveal {
-        position: absolute !important;
-        left: 0 !important;
-        right: 0 !important;
-        bottom: 0 !important;
-        z-index: 6 !important;
-        display: flex !important;
-        flex-direction: column !important;
-        gap: 6px !important;
-        padding: 26px 9px 9px !important;
-        background: linear-gradient(to top, rgba(8, 10, 13, 0.97) 0%, rgba(8, 10, 13, 0.88) 55%, rgba(8, 10, 13, 0) 100%) !important;
-        opacity: 0 !important;
-        transform: translateY(6px) !important;
-        transition: opacity 0.18s ease, transform 0.18s ease !important;
-        pointer-events: none !important;
-    }
-
-    &:hover .archive-card-reveal,
-    &:focus-visible .archive-card-reveal {
-        opacity: 1 !important;
-        transform: translateY(0) !important;
-        pointer-events: auto !important;
     }
 
     /* The summary is back in the card body, clamped so every card in a
@@ -6473,16 +6442,32 @@ html body .archive-container .archive-grid .game-archive-card--compact {
         line-height: 17px !important;
     }
 
-    .archive-card-reveal .archive-card-hover-meta {
+    /* Genre and year, always visible. The row never wraps and the genre
+       shrinks with an ellipsis, so a long tag cannot make one card taller
+       than its neighbours on a narrow screen. The min-height keeps every
+       card's date on the same line, even if a card has no tag at all. */
+    .archive-card-details .archive-card-meta {
         display: flex !important;
-        flex-wrap: wrap !important;
+        flex-wrap: nowrap !important;
+        align-items: center !important;
         gap: 4px !important;
+        min-height: 18px !important;
         margin: 0 !important;
+        overflow: hidden !important;
     }
 
-    .archive-card-reveal .archive-card-pill {
+    .archive-card-details .archive-card-pills {
+        display: flex !important;
+        flex-wrap: nowrap !important;
+        align-items: center !important;
+        gap: 4px !important;
+        min-width: 0 !important;
+    }
+
+    .archive-card-details .archive-card-pill {
         display: inline-block !important;
         font-size: 11px !important;
+        line-height: 14px !important;
         font-weight: 700 !important;
         padding: 2px 8px !important;
         border-radius: 999px !important;
@@ -6494,26 +6479,30 @@ html body .archive-container .archive-grid .game-archive-card--compact {
         max-width: 100% !important;
     }
 
-    .archive-card-reveal .archive-card-pill--genre {
+    .archive-card-details .archive-card-pill--genre {
+        flex: 0 1 auto !important;
+        min-width: 0 !important;
         color: #cbb6ff !important;
         background: rgba(145, 70, 255, 0.18) !important;
         border: 1px solid rgba(145, 70, 255, 0.42) !important;
     }
 
-    .archive-card-reveal .archive-card-pill--year {
+    .archive-card-details .archive-card-pill--year {
+        flex: 0 0 auto !important;
         color: #8ed6fb !important;
         background: rgba(56, 189, 248, 0.15) !important;
         border: 1px solid rgba(56, 189, 248, 0.38) !important;
     }
 }
 
-/* Touch has no hover: keep the detail visible instead of unreachable. */
-@media (hover: none) {
+/* The lift is decoration. A visitor who asked for less motion gets the same
+   cards without it. */
+@media (prefers-reduced-motion: reduce) {
     html body .archive-container .archive-grid .game-archive-card--compact {
-        .archive-card-reveal {
-            opacity: 1 !important;
+        transition: none !important;
+
+        &:hover {
             transform: none !important;
-            pointer-events: auto !important;
         }
     }
 }

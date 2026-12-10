@@ -36,7 +36,10 @@ test('vault pagination updates the page param', async ({ page }) => {
 test('the default tab, heading and cards use the Complete Journeys branding', async ({ page }) => {
   await page.goto(VAULT_URL);
   await expect(page.locator('.tab-btn').first()).toHaveText(/Complete Journeys/);
-  await expect(page.locator('#channel-title')).toHaveText('Complete Journeys');
+  // The tab holds the numbered playthrough playlists as well as the edited
+  // journeys, so its heading names both halves (channelsConfig.trw in
+  // pages/content.md). The tab button keeps the shorter channel name.
+  await expect(page.locator('#channel-title')).toHaveText('Complete Journeys & Playthroughs');
   await page.waitForFunction(() => document.querySelectorAll('.media-card span').length > 0);
   await expect(page.locator('.media-card span').first()).toHaveText('Complete Journey');
 });

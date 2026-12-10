@@ -31,6 +31,14 @@ test('search adds q to the URL; the clear button empties just the search term', 
   await expect(page.locator('#clear-search')).toBeHidden();
 });
 
+test('without the archive script the page numbers are plain links', async ({ page }) => {
+  // A fresh document: no filter has touched it, so the card index is never
+  // fetched and the server-rendered page links are what a visitor gets.
+  await page.goto(REVIEWS_URL);
+  await expect(page.locator('a.pagination-btn[aria-label="Page 2"]')).toBeVisible();
+  await expect(page.locator('.archive-grid .game-archive-card')).toHaveCount(20);
+});
+
 test('clicking a pagination page updates the page param and renders cards', async ({ page }) => {
   await page.locator('.pagination-btn').filter({ hasText: /^2$/ }).click();
   await expect(page).toHaveURL(/page=2/);
@@ -94,7 +102,8 @@ test('the verdict dropdown keeps the full wording with slug values', async ({ pa
   );
   const real = options.filter((o) => o.value);
   expect(real.length).toBeGreaterThan(0);
-  expect(real.map((o) => o.label)).toContain('Recommended');
+  // The label now carries a count: "Recommended (243)".
+  expect(real.map((o) => o.label.replace(/\s*\(\d+\)$/, ''))).toContain('Recommended');
   for (const o of real) {
     expect(o.label).not.toMatch(/[✓–✗]/);
     expect(o.value).toMatch(/^[a-z]+(-[a-z]+)*$/);
@@ -109,6 +118,21 @@ test('filtering by verdict matches the cards carrying that slug', async ({ page 
   );
   expect(verdicts.length).toBeGreaterThan(0);
   for (const v of verdicts) expect(v).toBe('recommended');
+});
+
+test('each dropdown option counts what it would return', async ({ page }) => {
+  const rpgLabel = await page.locator('#filter-genre option[value="RPG"]').innerText();
+  const rpg = Number(rpgLabel.match(/\((\d+)\)$/)?.[1]);
+  expect(rpg).toBeGreaterThan(0);
+
+  // Picking it returns exactly that many, so the count is not decoration.
+  await page.selectOption('#filter-genre', 'RPG');
+  await expect(page.locator('#reviews-result-count')).toContainText(`${rpg} matching review`);
+
+  // A facet ignores its own choice, so its placeholder still counts the whole
+  // archive while a genre is selected.
+  const all = await page.locator('.game-archive-card').count();
+  await expect(page.locator('#filter-genre option[value=""]')).toHaveText(`Genre (${all})`);
 });
 
 test('the build-time and client-rendered cards share one markup skeleton', async ({ page }) => {
@@ -154,21 +178,20 @@ test('the build-time and client-rendered cards share one markup skeleton', async
     }));
   });
 
-  // The card index is what the browser renders the tail from, so anything in
-  // it was painted in JS; everything else came from the build.
+  // The index holds every review, including the ones the build already put on
+  // the page, so which renderer painted a given card is no longer visible from
+  // its href. What still has to hold is that all 635 cards share one shape.
   const index = await (await page.request.get('/reviews-cards.json')).json();
-  const indexed = new Set<string>(index.map((entry: { url: string }) => entry.url));
-  const sources = cards.map((c) => (indexed.has(c.href || '') ? 'index' : 'build'));
-  expect([...new Set(sources)].sort(), 'both renderers have to be represented').toEqual(['build', 'index']);
 
   const shapes = [...new Set(cards.map((c) => c.skeleton))];
   expect(shapes, 'one card shape shared by both renderers').toHaveLength(1);
 
-  // ...and the two halves have to join into one complete, unduplicated list.
-  const pageSize = Number(await page.locator('.archive-grid').getAttribute('data-page-size')) || 20;
+  // ...and the page and the index have to join into one complete, unduplicated
+  // list. The index holds every review, including the ones the build already
+  // rendered, so the grid should end up exactly as long as the index.
   const hrefs = cards.map((c) => c.href);
   expect(new Set(hrefs).size, 'no review is rendered twice').toBe(hrefs.length);
-  expect(hrefs.length).toBe(index.length + pageSize);
+  expect(hrefs.length).toBe(index.length);
 });
 
 test('no dead space between the last content element and the footer', async ({ page }) => {

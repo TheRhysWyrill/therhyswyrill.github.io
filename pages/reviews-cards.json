@@ -6,22 +6,21 @@ permalink: /reviews-cards.json
 {% comment %}
   Build-time card index for the reviews archive.
 
-  pages/reviews.html renders the newest `reviews_archive_page_size` cards as
-  markup and leaves the remaining ~460 to the browser; this file is that
-  "remaining", as data rather than HTML. Inlining it made the archive page
-  ~700 KB of JSON, and as its own URL it can also be cached across visits.
+  Every archive page now renders its own twenty cards as markup, so this file
+  is no longer how browsing works. It exists for the filters, sort and search,
+  which look at the whole archive rather than the page in view. A plain visit
+  never fetches it: the archive script asks for it the first time someone uses
+  a control, and appends every card the current page does not already show.
 
-  Newest-first, and offset by exactly the number of cards the page renders, so
-  the two halves join into one complete in-order card list. If you change the
-  order or the offset here, change it in pages/reviews.html too.
+  Because any page can be the starting point, this holds every review. The
+  script drops the ones already in the grid by URL, so each card appears once.
 
-  Consumed by the archive's client renderer, which mirrors
+  Consumed by assets/js/reviews-archive.js, which mirrors
   _includes/review-card.html's `compact` variant field for field.
 {% endcomment %}
 [
-{%- assign archive_page_size = site.reviews_archive_page_size | default: 20 -%}
 {%- assign all_reviews = site.pages | where: "layout", "review" | sort: "date" | reverse -%}
-{%- for review in all_reviews offset: archive_page_size -%}
+{%- for review in all_reviews -%}
 {"url":{{ review.url | jsonify }},"image":{{ review.image | default: "" | jsonify }},"title":{{ review.game_title | jsonify }},"summary":{{ review.summary | default: "" | jsonify }},"platform":{{ review.platform | jsonify }},"genre":{{ review.genre | default: "" | jsonify }},"year":{{ review.release_year | jsonify }},"verdict":{{ review.verdict | jsonify }},"date":{{ review.date | default: "2000-01-01" | jsonify }},"date_label":{{ review.date | date: "%b %d, %Y" | jsonify }}}
 {%- unless forloop.last -%},{%- endunless -%}
 {%- endfor -%}

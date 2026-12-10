@@ -39,8 +39,8 @@ position: 3
 	<div class="vault-fluid-row" id="vault-content-container">
 	<div class="vault-header-wrapper">
 		<div>
-	<h2 id="channel-title">Complete Journeys</h2>
-	<p id="channel-description">Edited, commentated playthroughs — each game played through to the credits and stitched into one complete journey.</p>
+	<h2 id="channel-title">Complete Journeys &amp; Playthroughs</h2>
+	<p id="channel-description">Edited Complete Journeys, plus the full playlist for each numbered playthrough. Streams and VOD recordings live on their own tab.</p>
 	<p id="vault-progress" class="vault-progress" aria-live="polite"></p>
 	<p id="vault-result-count" class="sr-only" role="status" aria-live="polite"></p>
 		</div>

@@ -65,20 +65,7 @@
 
         <span class="archive-card-platform">{{ card.platform }}</span>
 
-        {% if include.compact %}
-        {% comment %}
-          The archive card keeps the name, summary, verdict, platform and date
-          visible. Only genre and year ride over the lower half of the art and
-          appear on hover or keyboard focus, so the grid stays calm without
-          hiding the detail from anyone who asks for it.
-        {% endcomment %}
-        <div class="archive-card-reveal">
-            <div class="archive-card-hover-meta">
-                {% if card.genre %}<span class="archive-card-pill archive-card-pill--genre" title="{{ card.genre }}">{{ card.genre }}</span>{% endif %}
-                {% if card.release_year %}<span class="archive-card-pill archive-card-pill--year">{{ card.release_year }}</span>{% endif %}
-            </div>
-        </div>
-        {% else %}
+        {% unless include.compact %}
         {% comment %}
           Genre and year sit on the cover's bottom row with their original
           card-body styling (soft violet/sky tints, same weight and padding);
@@ -91,13 +78,26 @@
             <span class="archive-card-pill archive-card-pill--genre" title="{{ card.genre }}">{{ card.genre }}</span>
             <span class="archive-card-pill archive-card-pill--year">{{ card.release_year }}</span>
         </div>
-        {% endif %}
+        {% endunless %}
     </div>
 
     <div class="archive-card-details">
         <h3 class="archive-card-title">{{ card.game_title }}</h3>
 
         {% if include.compact %}
+        {% comment %}
+          Genre and year used to ride over the cover and appear on hover. They
+          sit here now, always readable, so the grid says what each game is at
+          a glance. The wrappers stay even when both values are missing, so
+          every card keeps one shape.
+        {% endcomment %}
+        <div class="archive-card-meta">
+            <div class="archive-card-pills">
+                {% if card.genre %}<span class="archive-card-pill archive-card-pill--genre" title="{{ card.genre }}">{{ card.genre }}</span>{% endif %}
+                {% if card.release_year %}<span class="archive-card-pill archive-card-pill--year">{{ card.release_year }}</span>{% endif %}
+            </div>
+        </div>
+
         {% if card.summary %}
         <p class="archive-card-summary">{{ card.summary }}</p>
         {% endif %}

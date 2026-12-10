@@ -1,0 +1,245 @@
+<div class="archive-container" data-archive-page="{{ include.archive_page | default: 1 }}">
+    {% assign archive_page = include.archive_page | default: 1 %}
+    {% assign archive_page_size = site.reviews_archive_page_size | default: 20 %}
+    {% assign all_reviews = site.pages | where: "layout", "review" | sort: "date" | reverse %}
+    {% assign archive_total = all_reviews.size %}
+    {% assign archive_pages = archive_total | plus: archive_page_size | minus: 1 | divided_by: archive_page_size %}
+    {% assign archive_offset = archive_page | minus: 1 | times: archive_page_size %}
+    {% assign archive_root = "/reviews/" | relative_url %}
+    {% assign page_prefix = "/reviews/page/" | relative_url %}
+    {% assign first_shown = archive_offset | plus: 1 %}
+    {% assign last_shown = archive_offset | plus: archive_page_size %}
+    {% if last_shown > archive_total %}{% assign last_shown = archive_total %}{% endif %}
+
+    {% comment %}
+      An old shared link uses ?page=N. The archive is real pages now, so send
+      those visitors to the matching page and keep any filter they had. Only
+      page 1 runs this: on /reviews/page/3/ the path already says where we are.
+    {% endcomment %}
+    {% if archive_page == 1 %}
+    <script>
+      (function () {
+        var params = new URLSearchParams(window.location.search);
+        var wanted = parseInt(params.get("page"), 10);
+        if (!wanted || wanted < 2) return;
+        if (wanted > {{ archive_pages }}) wanted = {{ archive_pages }};
+        params.delete("page");
+        var rest = params.toString();
+        window.location.replace("{{ page_prefix }}" + wanted + "/" + (rest ? "?" + rest : ""));
+      })();
+    </script>
+    {% endif %}
+
+    <div class="reviews-header-container">
+        <h1>Reviews</h1>
+        
+        <div class="filter-controls-group">
+            {% comment %}
+              The dropdowns + buttons are one group so they can sit centred and
+              bunched together, while the search stays a sibling pinned to the
+              row's right edge (mirroring the heading on the left).
+
+              Every option is written at build time from the reviews
+              themselves, so the lists are complete and in a fixed order before
+              any script runs. The archive script filters over the card index.
+            {% endcomment %}
+            {% assign all_years = all_reviews | map: "release_year" | uniq | sort | reverse %}
+            {% assign all_platforms = all_reviews | map: "platform" | uniq | sort %}
+            {% assign all_verdicts = all_reviews | map: "verdict" | uniq %}
+            {% assign all_genres = "" | split: "" %}
+            {% for review in all_reviews %}
+                {% assign parts = review.genre | split: "," %}
+                {% for part in parts %}
+                    {% assign genre = part | strip %}
+                    {% if genre != "" %}{% assign all_genres = all_genres | push: genre %}{% endif %}
+                {% endfor %}
+            {% endfor %}
+            {% assign all_genres = all_genres | uniq | sort %}
+
+            <div class="filter-selects">
+                <select id="sort-order" class="vault-filter-select" aria-label="Sort reviews">
+                    <option value="alpha-asc">Alphabetical (A-Z)</option>
+                    <option value="alpha-desc">Alphabetical (Z-A)</option>
+                    <option value="date-desc" selected>Date Written (Newest)</option>
+                    <option value="date-asc">Date Written (Oldest)</option>
+                    <option value="release-desc">Release Date (Newest)</option>
+                    <option value="release-asc">Release Date (Oldest)</option>
+                </select>
+
+                <select id="filter-genre" class="vault-filter-select" aria-label="Filter by genre"><option value="">Genre</option>{% for genre in all_genres %}<option value="{{ genre }}">{{ genre }}</option>{% endfor %}</select>
+                <select id="filter-platform" class="vault-filter-select" aria-label="Filter by platform"><option value="">Platform</option>{% for platform in all_platforms %}<option value="{{ platform }}">{{ platform }}</option>{% endfor %}</select>
+                <select id="filter-year" class="vault-filter-select" aria-label="Filter by release year"><option value="">Release Year</option>{% for year in all_years %}<option value="{{ year }}">{{ year }}</option>{% endfor %}</select>
+                <select id="filter-verdict" class="vault-filter-select" aria-label="Filter by verdict"><option value="">Verdict</option>{% if all_verdicts contains "recommended" %}<option value="recommended">Recommended</option>{% endif %}{% if all_verdicts contains "not-sure" %}<option value="not-sure">Not Sure</option>{% endif %}{% if all_verdicts contains "not-recommended" %}<option value="not-recommended">Not Recommended</option>{% endif %}</select>
+
+                <button type="button" id="reset-filters" class="filter-reset-btn" title="Clear all filters and search" hidden>Reset</button>
+                <button type="button" id="surprise-review" class="filter-reset-btn" title="Jump to a random review from the archive">Surprise me</button>
+            </div>
+
+            <div class="archive-search-stack">
+                <div class="search-input-wrapper">
+                    <input type="text" id="live-search" class="vault-search-input" placeholder="Search review titles..." aria-label="Search review titles">
+                    <button type="button" id="clear-search" class="search-clear-btn" aria-label="Clear search" title="Clear search" hidden>&times;</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="active-chips" class="active-chips" hidden></div>
+    </div>
+
+    {% if archive_page == 1 %}
+    {% comment %}
+      Front door to the genre landing pages (generate_genre_pages.py). Only
+      genres that clear the review-count threshold get one, and the genre
+      dropdown still covers every tag including the stubs. This is a
+      discovery affordance, not a second filter: each chip counts the reviews
+      behind it so it is obvious which genres are worth a page. Kept on page 1
+      so the pages behind it stay about the reviews.
+    {% endcomment %}
+    {% assign genre_landing_pages = site.pages | where: "genre_page", true | sort: "title" %}
+    {% if genre_landing_pages.size > 0 %}
+    <nav class="genre-strip" aria-label="Genres with their own page">
+      <span class="genre-strip-label">Browse by genre</span>
+      <div class="genre-chip-row">
+        {% for gp in genre_landing_pages %}
+            {% assign count = 0 %}
+            {% for review in all_reviews %}
+                {% if review.genre %}
+                    {% assign row_parts = review.genre | split: "," %}
+                    {% for raw in row_parts %}
+                        {% assign segment = raw | strip %}
+                        {% if segment == gp.genre %}{% assign count = count | plus: 1 %}{% endif %}
+                    {% endfor %}
+                {% endif %}
+            {% endfor %}
+            <a class="genre-chip genre-chip--link" href="{{ gp.url | relative_url }}">{{ gp.genre }} <span class="genre-chip-count">{{ count }}</span></a>
+        {% endfor %}
+        <a class="genre-chip genre-chip--more" href="/genres/">All genres &rarr;</a>
+      </div>
+    </nav>
+    {% endif %}
+    {% endif %}
+
+    {% comment %} Visible, and written at build time so it is right before any
+       script runs: in a 635 card archive the range is how you know where you
+       are. {% endcomment %}
+    <p id="reviews-result-count" class="archive-result-count" role="status" aria-live="polite">Showing {{ first_shown }} to {{ last_shown }} of {{ archive_total }} reviews</p>
+
+    {% comment %}
+      The archive grid's cards use <h3> for the game title, so the page needs
+      an h2 between the h1 and the cards — otherwise screen-reader heading
+      navigation jumps h1 -> h3. Visually hidden; the h1 already reads
+      "Reviews".
+    {% endcomment %}
+    <h2 class="sr-only">All reviews</h2>
+
+    {% comment %}
+      Each archive page is built as real markup, twenty cards at a time, so
+      every review is reachable without script and every page has its own URL.
+      The lines below preload the covers a visitor sees first on this page.
+    {% endcomment %}
+    {% for review in all_reviews limit: 4 offset: archive_offset %}
+    {% if review.image %}<link rel="preload" as="image" href="{{ review.image }}">{% endif %}
+    {% endfor %}
+    <div class="archive-grid"
+         data-page-size="{{ archive_page_size }}"
+         data-archive-page="{{ archive_page }}"
+         data-archive-root="{{ archive_root }}">
+        {% for review in all_reviews limit: archive_page_size offset: archive_offset %}
+        {% include review-card.html review=review compact=true %}
+        {% endfor %}
+    </div>
+
+    {% comment %}
+      The controls need script. The pages do not, so say which is which rather
+      than leaving a filter bar that looks broken.
+    {% endcomment %}
+    <noscript>
+        <p class="archive-result-count">The search and filters need JavaScript. Use the page links below, or browse by genre.</p>
+    </noscript>
+
+    {% if archive_page == 1 %}
+    {% comment %} The archive is a list, so describe it as one. Only the first
+       page carries it; the rest of the reviews are in the sitemap. {% endcomment %}
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "ItemList",
+      "name": "Game reviews",
+      "itemListOrder": "https://schema.org/ItemListOrderDescending",
+      "itemListElement": [
+        {% for review in all_reviews limit: archive_page_size %}{"@type": "ListItem", "position": {{ forloop.index }}, "name": {{ review.game_title | jsonify }}, "url": {{ review.url | absolute_url | jsonify }}}{% unless forloop.last %},{% endunless %}{% endfor %}
+      ]
+    }
+    </script>
+    {% endif %}
+
+    <div id="archive-empty" class="archive-empty" hidden>
+        <h2>No reviews match</h2>
+        <p id="archive-empty-detail">Try a different search or clear the filters.</p>
+        <button type="button" id="archive-empty-reset" class="filter-reset-btn">Clear filters</button>
+    </div>
+</div>
+
+{% if archive_pages > 1 %}
+{% comment %}
+  Real page links. They work with script off and they give every archive page
+  its own address, so back, forward and refresh all behave. Once a filter is
+  used the script replaces this row with its own in-page buttons, because a
+  filtered view has a different page count.
+{% endcomment %}
+{% assign window_start = archive_page | minus: 1 %}
+{% if window_start < 2 %}{% assign window_start = 2 %}{% endif %}
+{% assign window_end = archive_page | plus: 1 %}
+{% assign last_but_one = archive_pages | minus: 1 %}
+{% if window_end > last_but_one %}{% assign window_end = last_but_one %}{% endif %}
+{% if archive_page <= 2 %}
+    {% assign window_end = 3 %}
+    {% if window_end > last_but_one %}{% assign window_end = last_but_one %}{% endif %}
+{% endif %}
+{% if archive_page >= last_but_one %}
+    {% assign window_start = archive_pages | minus: 2 %}
+    {% if window_start < 2 %}{% assign window_start = 2 %}{% endif %}
+{% endif %}
+<div id="paginationNav" class="pagination-container">
+    <nav class="archive-pagination" aria-label="Page navigation">
+        <span id="pageIndicator" class="pagination-nav">
+            {% if archive_page > 1 %}
+            {% assign previous_page = archive_page | minus: 1 %}
+            {% if previous_page == 1 %}{% assign previous_url = archive_root %}{% else %}{% capture previous_url %}{{ page_prefix }}{{ previous_page }}/{% endcapture %}{% endif %}
+            <a class="pagination-btn" href="{{ previous_url }}" aria-label="Previous page">«</a>
+            {% else %}
+            <span class="pagination-btn is-disabled" aria-hidden="true">«</span>
+            {% endif %}
+
+            {% assign previous_shown = 0 %}
+            {% for number in (1..archive_pages) %}
+                {% assign show = false %}
+                {% if number == 1 or number == archive_pages %}{% assign show = true %}{% endif %}
+                {% if number >= window_start and number <= window_end %}{% assign show = true %}{% endif %}
+                {% if show %}
+                    {% assign gap = number | minus: previous_shown %}
+                    {% if previous_shown > 0 and gap > 1 %}<span class="pagination-ellipsis">...</span>{% endif %}
+                    {% if number == 1 %}{% assign number_url = archive_root %}{% else %}{% capture number_url %}{{ page_prefix }}{{ number }}/{% endcapture %}{% endif %}
+                    {% if number == archive_page %}
+                    <a class="pagination-btn is-active" href="{{ number_url }}" aria-current="page" aria-label="Page {{ number }}">{{ number }}</a>
+                    {% else %}
+                    <a class="pagination-btn" href="{{ number_url }}" aria-label="Page {{ number }}">{{ number }}</a>
+                    {% endif %}
+                    {% assign previous_shown = number %}
+                {% endif %}
+            {% endfor %}
+
+            {% if archive_page < archive_pages %}
+            {% assign next_page = archive_page | plus: 1 %}
+            {% capture next_url %}{{ page_prefix }}{{ next_page }}/{% endcapture %}
+            <a class="pagination-btn" href="{{ next_url }}" aria-label="Next page">»</a>
+            {% else %}
+            <span class="pagination-btn is-disabled" aria-hidden="true">»</span>
+            {% endif %}
+        </span>
+    </nav>
+</div>
+{% endif %}
+
+<script src="{{ '/assets/js/pagination.js' | relative_url }}" defer></script>
+<script src="{{ '/assets/js/reviews-archive.js' | relative_url }}?v=1" defer></script>
