@@ -35574,6 +35574,21 @@
     "publisher": "Activision, FromSoftware",
     "year": 2004
    },
+   "The Lord of the Rings: The Two Towers": {
+    "alt": [
+     "Der Herr der Ringe: Die zwei Türme",
+     "Le Seigneur des Anneaux: Les Deux Tours",
+     "LOTR: The Two Towers"
+    ],
+    "cover": "https://images.igdb.com/igdb/image/upload/t_cover_big/cod74h.jpg",
+    "developer": "Hypnos Entertainment, Stormfront Studios",
+    "genres": [
+     "Hack and slash/Beat 'em up",
+     "Adventure"
+    ],
+    "publisher": "Electronic Arts",
+    "year": 2002
+   },
    "The Simpsons: Hit & Run": {
     "alt": [
      "SHAR",
@@ -44730,6 +44745,6 @@
    }
   }
  },
- "updated": "2026-12-10T19:00:27Z",
+ "updated": "2026-12-11T20:15:26Z",
  "version": 4
 }
