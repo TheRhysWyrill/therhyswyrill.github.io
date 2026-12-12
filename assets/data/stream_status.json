@@ -1,11 +1,6 @@
 {
   "isLive": false,
-  "checkedAt": "2026-12-11T20:29:32Z",
+  "checkedAt": "2026-12-12T10:43:08Z",
   "stream": null,
-  "latestVod": {
-    "id": "2954231370",
-    "title": "Pepsiman, Chameleon Twist, Wild9 | From Pepsi Cans to Karn's Galaxy",
-    "createdAt": "2026-12-09T23:23:07Z",
-    "lengthSeconds": 19660
-  }
+  "latestVod": null
 }
