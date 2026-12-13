@@ -35606,6 +35606,15 @@
     "publisher": "Vivendi Universal Games, Sierra Entertainment",
     "year": 2003
    },
+   "The Suffering": {
+    "cover": "https://images.igdb.com/igdb/image/upload/t_cover_big/co4agb.jpg",
+    "developer": "Surreal Software, Midway Home Entertainment",
+    "genres": [
+     "Shooter"
+    ],
+    "publisher": "Midway Games, Zoo Digital",
+    "year": 2004
+   },
    "ToeJam & Earl III: Mission to Earth": {
     "alt": [
      "ToeJam & Earl 3: Mission to Earth",
@@ -44745,6 +44754,6 @@
    }
   }
  },
- "updated": "2026-12-12T19:01:11Z",
+ "updated": "2026-12-13T18:35:33Z",
  "version": 4
 }
