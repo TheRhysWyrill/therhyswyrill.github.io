@@ -1349,7 +1349,9 @@
 			},
 			"series-x-s": {
 				label: "Xbox Series X/S",
-				specs: "Xbox Series X/S",
+				// No specs line: a console page has no build to list, and the
+				// badge would only repeat the page title.
+				specs: "",
 				reports: true,
 				consoles: ["Xbox Series X", "Xbox Series S"],
 				videoTags: ["series x"],
@@ -1586,9 +1588,13 @@
 
 					const html = `
 						<div class="dt-meta-badges">
-							<div class="meta-badge">
-								<strong>Specs:</strong> ${config.specs}
-							</div>
+							${
+								// The console page has nothing to list, so it gets no
+								// Specs badge at all.
+								config.specs
+									? `<div class="meta-badge"><strong>Specs:</strong> ${config.specs}</div>`
+									: ""
+							}
 						
 							${
 								(() => {

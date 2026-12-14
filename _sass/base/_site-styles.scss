@@ -1577,6 +1577,13 @@ body.compat-panel-open { overflow: hidden; }
     text-align: center;
 }
 
+/* A page with no badge (the Series X/S page) drops the empty middle column,
+   so the buttons keep their place and no gap is left behind. A Config badge
+   added later brings the column back. */
+.compat-actions-row .dt-meta-badges:not(:has(.meta-badge)) {
+    display: none !important;
+}
+
 .compat-actions-buttons {
     grid-column: 3;
     display: flex;
