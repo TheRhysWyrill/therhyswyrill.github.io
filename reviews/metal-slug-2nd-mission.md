@@ -4,7 +4,7 @@ date: 2026-12-12
 game_title: "Metal Slug: 2nd Mission"
 permalink: /reviews/metal-slug-2nd-mission/
 verdict: recommended
-platform: "Neo Geo Pocket Color"
+platform: "Neo Geo Pocket Colour"
 release_year: 2000
 genre: "Shooter"
 summary: "A short, generous run-and-gun that gives grenades their own input, with an arsenal wide enough to carry the missions and damage too unclear to trust."
