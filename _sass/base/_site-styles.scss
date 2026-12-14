@@ -2779,6 +2779,28 @@ mark.search-hit {
             background: linear-gradient(to top, #1c1e1f 0%, rgba(28, 30, 31, 0.9) 40%, rgba(28, 30, 31, 0) 100%) !important;
         }
 
+    /* Hover seam: a 16:9 cover is rarely a whole number of pixels tall
+       (327px wide gives 183.94px), so its bottom edge falls inside a device
+       row. On the hover repaint the browser draws that row at part opacity,
+       and a bright banner shows it as a light line above the card body. The
+       scrim ends in the card colour, so a thin strip of that same colour over
+       the boundary hides the line and changes nothing else. */
+        .archive-card-details {
+            position: relative !important;
+            z-index: 20 !important;
+
+            &::before {
+                content: "" !important;
+                position: absolute !important;
+                left: 0 !important;
+                right: 0 !important;
+                top: -4px !important;
+                height: 5px !important;
+                background: #1c1e1f !important;
+                pointer-events: none !important;
+            }
+        }
+
         .archive-card-image-wrap .archive-card-meta {
             position: absolute !important;
             left: 8px !important;
