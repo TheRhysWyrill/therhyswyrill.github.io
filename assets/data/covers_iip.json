@@ -34443,6 +34443,19 @@
     "publisher": "Activision, LucasArts",
     "year": 2003
    },
+   "Armed and Dangerous": {
+    "alt": [
+     "AnD",
+     "Armed & Dangerous"
+    ],
+    "cover": "https://images.igdb.com/igdb/image/upload/t_cover_big/co24mc.jpg",
+    "developer": "Planet Moon Studios",
+    "genres": [
+     "Shooter"
+    ],
+    "publisher": "Activision, LucasArts",
+    "year": 2003
+   },
    "Arx Fatalis": {
     "alt": [
      "地城守护者",
@@ -34789,6 +34802,16 @@
     ],
     "publisher": "Microsoft Game Studios, Feral Interactive",
     "year": 2005
+   },
+   "Fallout: Brotherhood of Steel": {
+    "cover": "https://images.igdb.com/igdb/image/upload/t_cover_big/co1out.jpg",
+    "developer": "Interplay",
+    "genres": [
+     "Role-playing (RPG)",
+     "Hack and slash/Beat 'em up"
+    ],
+    "publisher": "Interplay",
+    "year": 2004
    },
    "Far Cry Instincts": {
     "cover": "https://images.igdb.com/igdb/image/upload/t_cover_big/co1xeg.jpg",
@@ -44754,6 +44777,6 @@
    }
   }
  },
- "updated": "2026-12-14T20:07:55Z",
+ "updated": "2026-12-15T23:55:37Z",
  "version": 4
 }
