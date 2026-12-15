@@ -10,13 +10,23 @@ on:
         type: boolean
         default: false
 
-  # A daily incremental sync, plus one full refresh a week so the archive stays
-  # exactly in step with YouTube. The incremental run only pages the newest
-  # uploads of each channel and only extracts dates for videos that lack one,
-  # which is what turns a 30-40 minute job into a couple of minutes.
+  # A daily incremental sync at 18:17 UTC, plus one full refresh a week so the
+  # archive stays exactly in step with YouTube. Featured channels publish at
+  # 17:00-18:00 UK time (17:00-18:00 UTC in GMT, 16:00-17:00 UTC in BST), so
+  # 18:17 UTC lands at 18:17 UK time in winter and 19:17 in summer, after the
+  # day's releases are out. The odd minute is on purpose: GitHub delays or
+  # drops cron runs that ask for the top of the hour.
   schedule:
-    - cron: '0 0 * * *'
-    - cron: '0 3 * * 0'
+    - cron: '17 18 * * *'
+    - cron: '23 3 * * 0'
+
+permissions:
+  contents: write
+
+# A full refresh and the daily run must not race each other on the push.
+concurrency:
+  group: update-video-vault
+  cancel-in-progress: false
 
 jobs:
   update-vault:
@@ -50,7 +60,7 @@ jobs:
       env:
         VAULT_DATE_HARVEST: '400'
       run: |
-        if [ "${{ github.event.inputs.full_refresh }}" = "true" ] || [ "${{ github.event.schedule }}" = "0 3 * * 0" ]; then
+        if [ "${{ github.event.inputs.full_refresh }}" = "true" ] || [ "${{ github.event.schedule }}" = "23 3 * * 0" ]; then
           echo "Full refresh: re-listing every video on each channel."
           python fetch_videos.py --full
         else
