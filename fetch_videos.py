@@ -31,6 +31,9 @@ DATES_PATH = os.path.join(OUTPUT_DIR, "video_dates.json")
 # channel archive; VOD playlists are stored (and counted) but never displayed.
 PLAYLISTS_PATH = os.path.join(OUTPUT_DIR, "playlists_trw.json")
 COMPLETE_JOURNEYS_PATH = os.path.join(OUTPUT_DIR, "complete_journeys.json")
+# Games finished in one stream sit in a playlist of their own. A single video
+# can cover more than one game, listed in the title.
+FULL_GAME_STREAMS_PATH = os.path.join(OUTPUT_DIR, "full_game_streams.json")
 # The homepage and stats page read 'games completed' from Jekyll's data folder;
 # the playlist refresh rewrites it from the [Complete] playlists each sync.
 STATS_PATH = os.path.join("_data", "stats.json")
@@ -328,6 +331,48 @@ def fetch_complete_journey_playlist(playlists):
     }
 
 
+def fetch_full_game_playlist(playlists):
+    """Return the videos in the channel's Full Game Livestream VODs playlist."""
+    playlist = next((p for p in playlists
+                     if "full game" in (p.get("title") or "").lower()), None)
+    if not playlist:
+        print("  WARNING: no Full Game Livestream VODs playlist found.")
+        return None
+
+    cmd = [
+        "yt-dlp",
+        "--flat-playlist",
+        "--no-warnings",
+        "--no-update",
+        "--print",
+        "%(id)s|%(title)s",
+        f"https://www.youtube.com/playlist?list={playlist['id']}",
+    ]
+    try:
+        result = subprocess.run(cmd, capture_output=True)
+    except FileNotFoundError:
+        print("WARNING: yt-dlp not on PATH; skipping Full Game Livestream VODs refresh.")
+        return None
+    if result.returncode != 0:
+        print(f"  WARNING: Full Game Livestream VODs failed: {decode_output(result.stderr).strip()[-300:]}")
+        return None
+
+    videos = []
+    for line in decode_output(result.stdout).splitlines():
+        if "|" not in line:
+            continue
+        vid, title = line.split("|", 1)
+        if vid.strip() and title.strip() and vid.strip() != "NA":
+            videos.append({"id": vid.strip(), "title": title.strip()})
+    if not videos:
+        return None
+    return {
+        "playlist_id": playlist["id"],
+        "title": playlist["title"],
+        "videos": videos,
+    }
+
+
 def write_json(path, data):
     with open(path, "w", encoding="utf-8") as f:
         json.dump(data, f, separators=(",", ":"), ensure_ascii=False)
@@ -354,9 +399,20 @@ def completed_key(title, journey=False):
     # Older livestream series are named "... Streams [Complete]" rather than
     # "... Livestreams [Complete]"; both name the game first, then the format.
     t = re.sub(r"\s*(?:Livestream VODs|Livestreams|Streams)\s*$", "", t, flags=re.I)
-    name = fold_name(t)
-    return (NAME_ALIASES.get(name, name), revisit)
+    return (_fold_completed_name(t), revisit)
 
+
+def _fold_completed_name(t):
+    """Fold a bare game name and apply the manual aliases.
+
+    "Game w/JoshBeGaming" marks a shared stream and "Game - MCC" marks the
+    Master Chief Collection version; both name the same game as the plain
+    title, so the tags are dropped before folding.
+    """
+    t = re.sub(r"\s+w/\S+.*$", "", t, flags=re.I)
+    t = re.sub(r"\s+-\s+MCC\s*$", "", t, flags=re.I)
+    name = fold_name(t)
+    return NAME_ALIASES.get(name, name)
 
 def is_numbered_playthrough(title):
     return bool(re.match(r"Playthrough #\d+:", title))
@@ -390,14 +446,75 @@ def fold_name(name):
     return t or re.sub(r"\s+", " ", name).strip().lower()
 
 
-def count_completed(playlists, journeys):
+STREAM_FORMAT_LABELS = {
+    "livestream vod", "livestream vods", "stream", "livestream",
+    "first/blind playthrough", "full playthrough",
+}
+
+# Comma-separated titles that are one game, not two.
+ONE_TITLE_COMMAS = {
+    "if on a winter s night four travelers",
+    "king s quest vi heir today gone tomorrow",
+    "below rusted gods",
+}
+
+
+def split_game_list(part):
+    """Split one title part into the game names it lists.
+
+    "Pepsiman, Chameleon Twist and Wild 9" is three games. A comma inside a
+    number ("Warhammer 40,000") has no space after it, so it is left alone, and
+    only lower-case " and " splits, so "ToeJam And Earl" stays whole. A series
+    list that shares a heading ("Metal Slug: 2nd Mission, 5, 6, Advance and XX"
+    or "Metal Slug 1, X, 3, 4 and 1st Mission") gives every item the heading.
+    """
+    part = part.strip()
+    if not part:
+        return []
+    parts = [p.strip() for p in re.split(r",\s+|\s+and\s+", part) if p.strip()]
+    if len(parts) == 1:
+        return parts
+    if fold_name(part) in ONE_TITLE_COMMAS:
+        return [part]
+    m = re.match(r"^([^:]+):\s*(.+)$", part)
+    if m:
+        prefix, first = m.group(1).strip(), m.group(2).strip()
+        inner = [p.strip() for p in re.split(r",\s+|\s+and\s+", first) if p.strip()]
+        return [f"{prefix}: {inner[0]}"] + [f"{prefix} {p}" for p in inner[1:]]
+    m = re.match(r"^(.+?)\s+(?:\d+|[IVX]+)$", parts[0])
+    if m:
+        prefix = m.group(1)
+        return [parts[0]] + [f"{prefix} {p}" for p in parts[1:]]
+    return parts
+
+
+def split_stream_names(title):
+    """Every game a Full Game Livestream VOD video covers.
+
+    The title is pipe-separated: game names, then format labels such as
+    "Livestream VOD" or "First/Blind Playthrough | Stream", and sometimes a
+    part number ("2/2") or another game after the label.
+    """
+    names = []
+    for part in title.split("|"):
+        part = part.strip()
+        if not part:
+            continue
+        if part.lower() in STREAM_FORMAT_LABELS or re.fullmatch(r"\d+\s*/\s*\d+", part):
+            continue
+        names.extend(split_game_list(part))
+    return names
+
+
+def count_completed(playlists, journeys, full_games=None):
     """How many games were finished, revisits included.
 
     A livestream series and a numbered playthrough of the same game are one
-    completion, and so are a Complete Journey video and its livestream series.
-    A revisit counts once more, and each numbered playthrough counts on its
-    own, because a second numbered run is another playthrough (a replay, or a
-    different game that happens to share the name, such as DOOM or Prey).
+    completion, and so are a Complete Journey video, a Full Game Livestream VOD
+    and its livestream series. A revisit counts once more, and each numbered
+    playthrough counts on its own, because a second numbered run is another
+    playthrough (a replay, or a different game that happens to share the name,
+    such as DOOM or Prey).
     """
     plain = {}       # folded name -> [numbered playthroughs, has other entry]
     revisit_names = set()
@@ -418,25 +535,38 @@ def count_completed(playlists, journeys):
             add(p["title"])
     for v in (journeys or {}).get("videos", []):
         add(v["title"], journey=True)
+    for v in (full_games or {}).get("videos", []):
+        for game in split_stream_names(v["title"]):
+            entry = plain.setdefault(_fold_completed_name(game), [0, False])
+            entry[1] = True
 
     return sum(max(runs, 1 if other else 0) for runs, other in plain.values()) + len(revisit_names)
 
 
-def write_stats(playlists, journeys):
+def _load_or_none(path):
+    if not os.path.exists(path):
+        return None
+    try:
+        with open(path, encoding="utf-8") as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return None
+
+
+def write_stats(playlists, journeys, full_games):
     """Write the homepage and stats page 'games completed' count.
 
-    Counted as unique games across the [Complete] TRW playlists and the
-    Complete Journey videos, with a revisit counted once more. When the
-    Complete Journey refresh failed, the copy on disk is read instead so the
-    count does not drop. Other keys already in the file are kept.
+    Counted as unique games across the [Complete] TRW playlists, the Complete
+    Journey videos and the Full Game Livestream VODs, with a revisit counted
+    once more and a video that names several games counting each one. When a
+    playlist refresh failed, the copy on disk is read instead so the count does
+    not drop. Other keys already in the file are kept.
     """
-    if journeys is None and os.path.exists(COMPLETE_JOURNEYS_PATH):
-        try:
-            with open(COMPLETE_JOURNEYS_PATH, encoding="utf-8") as f:
-                journeys = json.load(f)
-        except (OSError, ValueError):
-            journeys = None
-    completed = count_completed(playlists, journeys)
+    if journeys is None:
+        journeys = _load_or_none(COMPLETE_JOURNEYS_PATH)
+    if full_games is None:
+        full_games = _load_or_none(FULL_GAME_STREAMS_PATH)
+    completed = count_completed(playlists, journeys, full_games)
     stats = {}
     if os.path.exists(STATS_PATH):
         try:
@@ -470,7 +600,14 @@ def refresh_playlists():
         print(f"  Complete Journey playlist: {len(journeys['videos'])} videos")
     else:
         print("  WARNING: no Complete Journey videos extracted; keeping existing file unchanged.")
-    write_stats(playlists, journeys)
+
+    full_games = fetch_full_game_playlist(playlists)
+    if full_games:
+        write_json(FULL_GAME_STREAMS_PATH, full_games)
+        print(f"  Full Game Livestream VODs playlist: {len(full_games['videos'])} videos")
+    else:
+        print("  WARNING: no Full Game Livestream VODs extracted; keeping existing file unchanged.")
+    write_stats(playlists, journeys, full_games)
 
     # The VOD and TGA tabs group a multi-part series into one playlist card.
     # A failed listing keeps the previous snapshot, so those tabs keep working.

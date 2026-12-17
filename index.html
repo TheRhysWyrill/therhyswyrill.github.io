@@ -103,8 +103,9 @@ layout: default
     <div class="archive-container backlog-stats-inner">
         <span class="backlog-stat"><strong>{{ all_reviews.size }}</strong>&nbsp;games reviewed so far</span>
         {% comment %} Completed count lives in _data/stats.json and is rewritten by
-           the video vault sync: unique games from the [Complete] playlists and
-           Complete Journey videos, revisits counted once more. {% endcomment %}
+           the video vault sync: unique games from the [Complete] playlists,
+           Complete Journey videos and Full Game Livestream VODs, revisits
+           counted once more. {% endcomment %}
         <span class="backlog-stat"><strong>{{ site.data.stats.games_completed }}</strong>&nbsp;games completed</span>
         <a class="backlog-stat backlog-stat-rec" href="/reviews/?verdict=recommended" title="Show all recommended reviews">&#10003;&nbsp;{{ rec_count }} recommended</a>
         <a class="backlog-stat backlog-stat-unsure" href="/reviews/?verdict=not-sure" title="Show all reviews I'm not sure about">?&nbsp;{{ unsure_count }} not sure</a>
