@@ -34,8 +34,15 @@ COMPLETE_JOURNEYS_PATH = os.path.join(OUTPUT_DIR, "complete_journeys.json")
 # Games finished in one stream sit in a playlist of their own. A single video
 # can cover more than one game, listed in the title.
 FULL_GAME_STREAMS_PATH = os.path.join(OUTPUT_DIR, "full_game_streams.json")
+# Older stream VODs sit in the main Livestream VODs playlist. Most of those
+# games already have a [Complete] playlist or a Complete Journey video, so
+# this source only adds the few single streams that never got one.
+LIVESTREAM_VODS_PATH = os.path.join(OUTPUT_DIR, "livestream_vods.json")
+# Full game longplays on The Gaming Archive count as completions too: a few
+# remasters and re-recorded runs only appear on that channel.
+TGA_FULL_GAMES_PATH = os.path.join(OUTPUT_DIR, "tga_full_games.json")
 # The homepage and stats page read 'games completed' from Jekyll's data folder;
-# the playlist refresh rewrites it from the [Complete] playlists each sync.
+# the playlist refresh rewrites it from the completed-game sources each sync.
 STATS_PATH = os.path.join("_data", "stats.json")
 # The VOD and TGA tabs fold a multi-part series into one card that links to
 # its playlist, so each of those channels keeps its own playlist snapshot.
@@ -373,6 +380,59 @@ def fetch_full_game_playlist(playlists):
     }
 
 
+def fetch_named_playlist(playlists, match, label):
+    """Return id/title pairs for the first playlist that `match` picks."""
+    playlist = next((p for p in playlists if match((p.get("title") or "").strip().lower())), None)
+    if not playlist:
+        print(f"  WARNING: no {label} playlist found.")
+        return None
+
+    cmd = [
+        "yt-dlp",
+        "--flat-playlist",
+        "--no-warnings",
+        "--no-update",
+        "--print",
+        "%(id)s|%(title)s",
+        f"https://www.youtube.com/playlist?list={playlist['id']}",
+    ]
+    try:
+        result = subprocess.run(cmd, capture_output=True)
+    except FileNotFoundError:
+        print(f"WARNING: yt-dlp not on PATH; skipping {label} refresh.")
+        return None
+    if result.returncode != 0:
+        print(f"  WARNING: {label} failed: {decode_output(result.stderr).strip()[-300:]}")
+        return None
+
+    videos = []
+    for line in decode_output(result.stdout).splitlines():
+        if "|" not in line:
+            continue
+        vid, title = line.split("|", 1)
+        if vid.strip() and title.strip() and vid.strip() != "NA":
+            videos.append({"id": vid.strip(), "title": title.strip()})
+    if not videos:
+        return None
+    return {
+        "playlist_id": playlist["id"],
+        "title": playlist["title"],
+        "videos": videos,
+    }
+
+
+def fetch_trw_vod_playlist(playlists):
+    """The main Livestream VODs playlist, which holds older streams too."""
+    return fetch_named_playlist(playlists, lambda t: t == "livestream vods",
+                                "Livestream VODs")
+
+
+def fetch_tga_full_games_playlist(playlists):
+    """The Full Games longplay playlist on The Gaming Archive."""
+    return fetch_named_playlist(playlists, lambda t: t == "full games",
+                                "TGA Full Games")
+
+
 def write_json(path, data):
     with open(path, "w", encoding="utf-8") as f:
         json.dump(data, f, separators=(",", ":"), ensure_ascii=False)
@@ -425,6 +485,15 @@ NAME_ALIASES = {
     "champions of norrath": "champions of norrath realms of everquest",
     "spyro reignited": "spyro reignited trilogy",
     "final fantasy type 0": "final fantasy type 0 hd",
+    # Shorter names used on some channel uploads for a game already counted.
+    "lord of the rings war in the north": "the lord of the rings war in the north",
+    "the chronicles of riddick butcher bay": "the chronicles of riddick escape from butcher bay",
+    "the chronicles of riddick dark athena": "the chronicles of riddick assault on dark athena",
+    "dead space remake": "dead space 2023",
+    "breath of death vii the beginning reimagined": "breath of death vii the beginning reanimated",
+    "king s quest": "king s quest adventures of graham",
+    "smt synchronicity prologue": "shin megami tensei synchronicity prologue",
+    "soul reaver 2": "legacy of kain soul reaver 2",
 }
 
 
@@ -448,14 +517,30 @@ def fold_name(name):
 
 STREAM_FORMAT_LABELS = {
     "livestream vod", "livestream vods", "stream", "livestream",
-    "first/blind playthrough", "full playthrough",
+    "first/blind playthrough", "full playthrough", "first playthrough",
+    "blind playthrough", "vod",
 }
+
+# Older Livestream VODs titles mark the format and parts with a pipe section
+# such as "Livestream VOD 1/8", "[01]" or "First Playthrough".
+STREAM_PART_LABEL = re.compile(
+    r"^(?:livestream vods?|livestreams?|streams?|vod|first/blind playthrough|"
+    r"blind/full playthrough|full playthrough|first playthrough|"
+    r"blind playthrough|part|final)\b", re.I)
+STREAM_PART_TAG = re.compile(r"^\[.*\]$")
+# Streams that are tests or previews, not completions.
+STREAM_NOT_COMPLETION = re.compile(
+    r"\b(?:preview|first look|test stream|testing|benchmark\w*|"
+    r"back from the dead|mini pc)\b", re.I)
 
 # Comma-separated titles that are one game, not two.
 ONE_TITLE_COMMAS = {
     "if on a winter s night four travelers",
     "king s quest vi heir today gone tomorrow",
     "below rusted gods",
+    "999 nine hours nine persons nine doors",
+    "dark messiah of might and magic",
+    "pokemon let s go eevee",
 }
 
 
@@ -506,7 +591,40 @@ def split_stream_names(title):
     return names
 
 
-def count_completed(playlists, journeys, full_games=None):
+def stream_vod_names(title):
+    """Every game named in a main Livestream VODs playlist title.
+
+    Older VOD titles put "Stream" after the game name, keep part markers as
+    extra pipe sections ("1/5", "[01]", "Livestream VOD 1/8") and sometimes
+    list more than one game.
+    """
+    names = []
+    for part in title.split("|"):
+        part = part.strip()
+        if not part:
+            continue
+        low = part.lower()
+        if low in STREAM_FORMAT_LABELS or re.fullmatch(r"\d+\s*/\s*\d+", part):
+            continue
+        if STREAM_PART_LABEL.match(low) or STREAM_PART_TAG.match(part) or re.fullmatch(r"\d+", part):
+            continue
+        part = re.sub(r"\s+\d+\s*/\s*\d+\s*$", "", part)
+        part = re.sub(r"\s+Stream\s*-.*$", "", part, flags=re.I)
+        part = re.sub(r"\s+Stream$", "", part, flags=re.I)
+        names.extend(split_game_list(part))
+    return names
+
+
+def tga_full_game_name(title):
+    """The game name in a Full Games longplay title on The Gaming Archive."""
+    head = title.split("|")[0].strip()
+    head = re.sub(r"\s+Full Gameplay\s*$", "", head, flags=re.I)
+    head = re.sub(r"\s+Full Game\s*$", "", head, flags=re.I)
+    head = re.sub(r"\s+Full\s*$", "", head, flags=re.I)
+    return head
+
+
+def count_completed(playlists, journeys, full_games=None, stream_vods=None, tga_full_games=None):
     """How many games were finished, revisits included.
 
     A livestream series and a numbered playthrough of the same game are one
@@ -539,6 +657,18 @@ def count_completed(playlists, journeys, full_games=None):
         for game in split_stream_names(v["title"]):
             entry = plain.setdefault(_fold_completed_name(game), [0, False])
             entry[1] = True
+    for v in (stream_vods or {}).get("videos", []):
+        if STREAM_NOT_COMPLETION.search(v["title"]):
+            continue
+        for game in stream_vod_names(v["title"]):
+            entry = plain.setdefault(_fold_completed_name(game), [0, False])
+            entry[1] = True
+    for v in (tga_full_games or {}).get("videos", []):
+        name = tga_full_game_name(v["title"])
+        if not name or name.strip().upper() == "NA":
+            continue
+        entry = plain.setdefault(_fold_completed_name(name), [0, False])
+        entry[1] = True
 
     return sum(max(runs, 1 if other else 0) for runs, other in plain.values()) + len(revisit_names)
 
@@ -553,20 +683,25 @@ def _load_or_none(path):
         return None
 
 
-def write_stats(playlists, journeys, full_games):
+def write_stats(playlists, journeys, full_games, stream_vods=None, tga_full_games=None):
     """Write the homepage and stats page 'games completed' count.
 
     Counted as unique games across the [Complete] TRW playlists, the Complete
-    Journey videos and the Full Game Livestream VODs, with a revisit counted
-    once more and a video that names several games counting each one. When a
-    playlist refresh failed, the copy on disk is read instead so the count does
-    not drop. Other keys already in the file are kept.
+    Journey videos, the Full Game Livestream VODs, the older Livestream VODs
+    playlist and the TGA Full Games longplays, with a revisit counted once more
+    and a video that names several games counting each one. When a playlist
+    refresh failed, the copy on disk is read instead so the count does not drop.
+    Other keys already in the file are kept.
     """
     if journeys is None:
         journeys = _load_or_none(COMPLETE_JOURNEYS_PATH)
     if full_games is None:
         full_games = _load_or_none(FULL_GAME_STREAMS_PATH)
-    completed = count_completed(playlists, journeys, full_games)
+    if stream_vods is None:
+        stream_vods = _load_or_none(LIVESTREAM_VODS_PATH)
+    if tga_full_games is None:
+        tga_full_games = _load_or_none(TGA_FULL_GAMES_PATH)
+    completed = count_completed(playlists, journeys, full_games, stream_vods, tga_full_games)
     stats = {}
     if os.path.exists(STATS_PATH):
         try:
@@ -607,10 +742,17 @@ def refresh_playlists():
         print(f"  Full Game Livestream VODs playlist: {len(full_games['videos'])} videos")
     else:
         print("  WARNING: no Full Game Livestream VODs extracted; keeping existing file unchanged.")
-    write_stats(playlists, journeys, full_games)
+
+    stream_vods = fetch_trw_vod_playlist(playlists)
+    if stream_vods:
+        write_json(LIVESTREAM_VODS_PATH, stream_vods)
+        print(f"  Livestream VODs playlist: {len(stream_vods['videos'])} videos")
+    else:
+        print("  WARNING: no Livestream VODs extracted; keeping existing file unchanged.")
 
     # The VOD and TGA tabs group a multi-part series into one playlist card.
     # A failed listing keeps the previous snapshot, so those tabs keep working.
+    tga_playlists = None
     for key, path in CHANNEL_PLAYLISTS.items():
         print(f"Refreshing {key.upper()} playlists...")
         found = list_playlists(CHANNELS[key])
@@ -618,7 +760,20 @@ def refresh_playlists():
             print("  WARNING: no playlists extracted; keeping existing file unchanged.")
             continue
         write_json(path, found)
+        if key == "tga":
+            tga_playlists = found
         print(f"  Playlists: {len(found)}")
+
+    if tga_playlists is None:
+        tga_playlists = _load_or_none(CHANNEL_PLAYLISTS["tga"]) or []
+    tga_full_games = fetch_tga_full_games_playlist(tga_playlists)
+    if tga_full_games:
+        write_json(TGA_FULL_GAMES_PATH, tga_full_games)
+        print(f"  TGA Full Games playlist: {len(tga_full_games['videos'])} videos")
+    else:
+        print("  WARNING: no TGA Full Games extracted; keeping existing file unchanged.")
+
+    write_stats(playlists, journeys, full_games, stream_vods, tga_full_games)
 
 
 def apply_dates(videos, known):
