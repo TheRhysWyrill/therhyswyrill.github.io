@@ -452,6 +452,8 @@ def completed_key(title, journey=False):
     revisit = bool(re.search(r"\brevisit\b", t, re.I))
     if journey:
         t = re.sub(r"\s*\|\s*Complete Journey\s*#\d+.*$", "", t, flags=re.I)
+    # Newer Complete Journey titles add "| Full Playthrough" before the number.
+    t = re.sub(r"\s*\|\s*Full Playthrough\s*$", "", t, flags=re.I)
     t = re.sub(r"\s*\[Complete\]\s*$", "", t, flags=re.I)
     t = re.sub(r"^Playthrough #\d+:\s*", "", t)
     t = re.sub(r"\s*\|\s*Revisit\s*$", "", t, flags=re.I)
