@@ -332,15 +332,55 @@ def write_json(path, data):
         json.dump(data, f, separators=(",", ":"), ensure_ascii=False)
 
 
-def write_stats(playlists):
+def completed_key(title, journey=False):
+    """One comparable key per finished game, plus whether it is a revisit.
+
+    Three sources describe the same completions in different words: numbered
+    playthroughs ("Playthrough #12: Game [Complete]"), livestream series ("Game
+    Livestream VODs [Complete]") and Complete Journey videos ("Game | Complete
+    Journey #883"). Folding them to the bare game name stops a game with both a
+    playthrough and a livestream from counting twice. A revisit is its own
+    completion, so the revisit flag is part of the key.
+    """
+    t = title
+    revisit = bool(re.search(r"\brevisit\b", t, re.I))
+    if journey:
+        t = re.sub(r"\s*\|\s*Complete Journey\s*#\d+.*$", "", t, flags=re.I)
+    t = re.sub(r"\s*\[Complete\]\s*$", "", t, flags=re.I)
+    t = re.sub(r"^Playthrough #\d+:\s*", "", t)
+    t = re.sub(r"\s*\|\s*Revisit\s*$", "", t, flags=re.I)
+    t = re.sub(r"\s+-\s+(?:MCC\s+)?Revisit\s*$", "", t, flags=re.I)
+    t = re.sub(r"\s*(?:Livestream VODs|Livestreams)\s*$", "", t, flags=re.I)
+    t = re.sub(r"\s+", " ", t).strip(" -|").lower()
+    return (t, revisit)
+
+
+def count_completed(playlists, journeys):
+    """How many different games were finished, revisits included."""
+    keys = set()
+    for p in playlists:
+        if p.get("complete"):
+            keys.add(completed_key(p["title"]))
+    for v in (journeys or {}).get("videos", []):
+        keys.add(completed_key(v["title"], journey=True))
+    return len(keys)
+
+
+def write_stats(playlists, journeys):
     """Write the homepage and stats page 'games completed' count.
 
-    One TRW playlist marked [Complete] is one finished game: a numbered
-    playthrough, or a livestream series played to the end. Counting them here
-    keeps the number in step with the vault on every sync instead of waiting
-    for a hand edit. Other keys already in the file are kept.
+    Counted as unique games across the [Complete] TRW playlists and the
+    Complete Journey videos, with a revisit counted once more. When the
+    Complete Journey refresh failed, the copy on disk is read instead so the
+    count does not drop. Other keys already in the file are kept.
     """
-    completed = sum(1 for p in playlists if p.get("complete"))
+    if journeys is None and os.path.exists(COMPLETE_JOURNEYS_PATH):
+        try:
+            with open(COMPLETE_JOURNEYS_PATH, encoding="utf-8") as f:
+                journeys = json.load(f)
+        except (OSError, ValueError):
+            journeys = None
+    completed = count_completed(playlists, journeys)
     stats = {}
     if os.path.exists(STATS_PATH):
         try:
@@ -367,7 +407,6 @@ def refresh_playlists():
     write_json(PLAYLISTS_PATH, playlists)
     print(f"  Playlists: {len(playlists)} "
           f"({sum(1 for p in playlists if p['complete'])} complete)")
-    write_stats(playlists)
 
     journeys = fetch_complete_journey_playlist(playlists)
     if journeys:
@@ -375,6 +414,7 @@ def refresh_playlists():
         print(f"  Complete Journey playlist: {len(journeys['videos'])} videos")
     else:
         print("  WARNING: no Complete Journey videos extracted; keeping existing file unchanged.")
+    write_stats(playlists, journeys)
 
     # The VOD and TGA tabs group a multi-part series into one playlist card.
     # A failed listing keeps the previous snapshot, so those tabs keep working.
