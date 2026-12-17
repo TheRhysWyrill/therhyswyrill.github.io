@@ -498,6 +498,11 @@ NAME_ALIASES = {
     "soul reaver 2": "legacy of kain soul reaver 2",
     # The SNES game Sparkster carries its full subtitle in the archive.
     "sparkster": "sparkster rocket knight adventures 2",
+    # Release variants and parts of one playthrough already counted by name.
+    "anomal agent": "anomaly agent",
+    "call of duty united offensive": "call of duty",
+    "distraint deluxe edition": "distraint",
+    "dark messiah of might and magic elements": "dark messiah of might and magic",
 }
 
 
@@ -538,7 +543,12 @@ STREAM_NOT_COMPLETION = re.compile(
     r"back from the dead|mini pc)\b", re.I)
 
 # Completed playlists the owner does not count as games completed, as folded names.
-NOT_COUNTED = {"battle los angeles", "dummy life"}
+NOT_COUNTED = {
+    "battle los angeles",
+    "dummy life",
+    "muse dash",
+    "the legend of zelda ocarina of time randomizer",
+}
 
 # Comma-separated titles that are one game, not two.
 ONE_TITLE_COMMAS = {
