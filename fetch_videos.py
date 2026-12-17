@@ -3,6 +3,7 @@ import json
 import os
 import re
 import subprocess
+import unicodedata
 import urllib.request
 import xml.etree.ElementTree as ET
 
@@ -350,20 +351,75 @@ def completed_key(title, journey=False):
     t = re.sub(r"^Playthrough #\d+:\s*", "", t)
     t = re.sub(r"\s*\|\s*Revisit\s*$", "", t, flags=re.I)
     t = re.sub(r"\s+-\s+(?:MCC\s+)?Revisit\s*$", "", t, flags=re.I)
-    t = re.sub(r"\s*(?:Livestream VODs|Livestreams)\s*$", "", t, flags=re.I)
-    t = re.sub(r"\s+", " ", t).strip(" -|").lower()
-    return (t, revisit)
+    # Older livestream series are named "... Streams [Complete]" rather than
+    # "... Livestreams [Complete]"; both name the game first, then the format.
+    t = re.sub(r"\s*(?:Livestream VODs|Livestreams|Streams)\s*$", "", t, flags=re.I)
+    name = fold_name(t)
+    return (NAME_ALIASES.get(name, name), revisit)
+
+
+def is_numbered_playthrough(title):
+    return bool(re.match(r"Playthrough #\d+:", title))
+
+
+# Different entries for one game that folding alone cannot pair up. Keep this
+# short and only add a pair after seeing both titles: it is a manual call, not
+# a rule. Key is the shorter folded name, value the fuller one.
+NAME_ALIASES = {
+    "champions of norrath": "champions of norrath realms of everquest",
+    "spyro reignited": "spyro reignited trilogy",
+    "final fantasy type 0": "final fantasy type 0 hd",
+}
+
+
+def fold_name(name):
+    """A name folded so punctuation and spelling variants compare equal.
+
+    "Alien: Isolation" and "Alien Isolation", "Pier Solar & The Great
+    Architects" and "Pier Solar And The Great Architects", and "Chicken Police:
+    Into the Hive!" and "Chicken Police: Into the Hive" are the same game: the
+    archive spells them differently between playlists and journeys. Fold
+    accents, ampersands, apostrophes and all punctuation to plain lower-case
+    words. A name with no Latin letters or digits is kept as it was, so two
+    such titles cannot collapse to one empty key.
+    """
+    t = unicodedata.normalize("NFKD", name)
+    t = "".join(c for c in t if not unicodedata.combining(c))
+    t = t.lower().replace("&", " and ")
+    t = re.sub(r"[^a-z0-9]+", " ", t).strip()
+    return t or re.sub(r"\s+", " ", name).strip().lower()
 
 
 def count_completed(playlists, journeys):
-    """How many different games were finished, revisits included."""
-    keys = set()
+    """How many games were finished, revisits included.
+
+    A livestream series and a numbered playthrough of the same game are one
+    completion, and so are a Complete Journey video and its livestream series.
+    A revisit counts once more, and each numbered playthrough counts on its
+    own, because a second numbered run is another playthrough (a replay, or a
+    different game that happens to share the name, such as DOOM or Prey).
+    """
+    plain = {}       # folded name -> [numbered playthroughs, has other entry]
+    revisit_names = set()
+
+    def add(title, journey=False):
+        name, revisit = completed_key(title, journey=journey)
+        if revisit:
+            revisit_names.add(name)
+            return
+        entry = plain.setdefault(name, [0, False])
+        if not journey and is_numbered_playthrough(title):
+            entry[0] += 1
+        else:
+            entry[1] = True
+
     for p in playlists:
         if p.get("complete"):
-            keys.add(completed_key(p["title"]))
+            add(p["title"])
     for v in (journeys or {}).get("videos", []):
-        keys.add(completed_key(v["title"], journey=True))
-    return len(keys)
+        add(v["title"], journey=True)
+
+    return sum(max(runs, 1 if other else 0) for runs, other in plain.values()) + len(revisit_names)
 
 
 def write_stats(playlists, journeys):
