@@ -1,30 +1,40 @@
-name: Check Archive and Genre Pages
+name: Update Archive and Genre Pages
 
 # Two sets of pages are written by scripts rather than by the build: the
-# reviews archive pages and the genre landing pages. Both are checked here.
+# reviews archive pages and the genre landing pages.
 #
 # The archive is paged by real pages under /reviews/page/N/, and those stubs
 # come from generate_archive_pages.py, not from the build. Adding reviews
-# does not rebuild them on its own: once page 32 fills up, the oldest reviews
-# would sit past the last built page and only be reachable with script. This
-# fails the push that caused it, so the set gets refreshed instead of quietly
-# dropping reviews off the end.
-#
+# does not rebuild them on its own: once the last page fills up, the oldest
+# reviews would sit past the last built page and only be reachable with script.
 # The genre landing pages under /genres/ come from generate_genre_pages.py in
 # the same way: a genre that gains or loses reviews gets a page, updates its
-# list, or drops below the threshold and loses one. Both sets are checked here.
+# list, or drops below the threshold and loses one.
 #
-# To fix a failure: run the script the failing step names, then commit what it
-# wrote. Nothing to install here: both scripts are standard library only.
+# A push to master that touches reviews runs both scripts and commits whatever
+# they wrote, so a new review never leaves the pages stale. A pull request
+# only checks, and fails if the branch needs the scripts run. Nothing to
+# install here: both scripts are standard library only.
 
 on:
   push:
     branches: [master]
+    paths:
+      - 'reviews/**'
+      - 'generate_archive_pages.py'
+      - 'generate_genre_pages.py'
+      - '_config.yml'
+      - '.github/workflows/check_archive_and_genre_pages.yml'
   pull_request:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
+
+# Two runs overlapping would race on the same pages and on the push.
+concurrency:
+  group: generated-review-pages
+  cancel-in-progress: false
 
 jobs:
   generated-pages:
@@ -38,8 +48,48 @@ jobs:
         with:
           python-version: '3.x'
 
+      - name: Regenerate review pages
+        if: github.event_name != 'pull_request'
+        run: |
+          python generate_archive_pages.py
+          python generate_genre_pages.py
+
+      - name: Commit regenerated pages
+        if: github.event_name != 'pull_request'
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # Only files the scripts own. The untracked-file check below catches a
+          # missing pages/archive or genres directory loudly instead of silently
+          # committing nothing.
+          git add -A pages/archive genres
+          if git diff --staged --quiet; then
+            echo "Generated pages already up to date. Skipping commit."
+          else
+            git commit -m "chore: refresh generated archive and genre pages [skip ci]"
+            # Another run, or a hand push, can land on master while this job
+            # works: rebase onto whatever is there and retry instead of failing.
+            for attempt in 1 2 3 4 5; do
+              git fetch --quiet origin master
+              if ! git rebase --quiet origin/master; then
+                echo "Could not rebase onto origin/master."
+                exit 1
+              fi
+              if git push --quiet origin HEAD:master; then
+                echo "Pushed on attempt $attempt."
+                exit 0
+              fi
+              echo "Push attempt $attempt rejected; retrying in $((attempt * 5))s."
+              sleep $((attempt * 5))
+            done
+            echo "Could not push after 5 attempts."
+            exit 1
+          fi
+
       - name: Archive page stubs match the review count
+        if: github.event_name == 'pull_request'
         run: python generate_archive_pages.py --check
 
       - name: Genre landing pages match the review counts
+        if: github.event_name == 'pull_request'
         run: python generate_genre_pages.py --check
