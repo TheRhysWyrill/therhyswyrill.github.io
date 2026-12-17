@@ -533,6 +533,9 @@ STREAM_NOT_COMPLETION = re.compile(
     r"\b(?:preview|first look|test stream|testing|benchmark\w*|"
     r"back from the dead|mini pc)\b", re.I)
 
+# Completed playlists the owner does not count as games completed, as folded names.
+NOT_COUNTED = {"battle los angeles", "dummy life"}
+
 # Comma-separated titles that are one game, not two.
 ONE_TITLE_COMMAS = {
     "if on a winter s night four travelers",
@@ -587,6 +590,9 @@ def split_stream_names(title):
             continue
         if part.lower() in STREAM_FORMAT_LABELS or re.fullmatch(r"\d+\s*/\s*\d+", part):
             continue
+        # Some titles put "Stream" after the game name ("Minit Stream").
+        part = re.sub(r"\s+Stream\s*-.*$", "", part, flags=re.I)
+        part = re.sub(r"\s+Stream$", "", part, flags=re.I)
         names.extend(split_game_list(part))
     return names
 
@@ -639,6 +645,8 @@ def count_completed(playlists, journeys, full_games=None, stream_vods=None, tga_
 
     def add(title, journey=False):
         name, revisit = completed_key(title, journey=journey)
+        if name in NOT_COUNTED:
+            return
         if revisit:
             revisit_names.add(name)
             return
@@ -648,6 +656,13 @@ def count_completed(playlists, journeys, full_games=None, stream_vods=None, tga_
         else:
             entry[1] = True
 
+    def add_name(game):
+        key = _fold_completed_name(game)
+        if key in NOT_COUNTED:
+            return
+        entry = plain.setdefault(key, [0, False])
+        entry[1] = True
+
     for p in playlists:
         if p.get("complete"):
             add(p["title"])
@@ -655,20 +670,17 @@ def count_completed(playlists, journeys, full_games=None, stream_vods=None, tga_
         add(v["title"], journey=True)
     for v in (full_games or {}).get("videos", []):
         for game in split_stream_names(v["title"]):
-            entry = plain.setdefault(_fold_completed_name(game), [0, False])
-            entry[1] = True
+            add_name(game)
     for v in (stream_vods or {}).get("videos", []):
         if STREAM_NOT_COMPLETION.search(v["title"]):
             continue
         for game in stream_vod_names(v["title"]):
-            entry = plain.setdefault(_fold_completed_name(game), [0, False])
-            entry[1] = True
+            add_name(game)
     for v in (tga_full_games or {}).get("videos", []):
         name = tga_full_game_name(v["title"])
         if not name or name.strip().upper() == "NA":
             continue
-        entry = plain.setdefault(_fold_completed_name(name), [0, False])
-        entry[1] = True
+        add_name(name)
 
     return sum(max(runs, 1 if other else 0) for runs, other in plain.values()) + len(revisit_names)
 
