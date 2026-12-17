@@ -1,6 +1,11 @@
 {
   "isLive": false,
-  "checkedAt": "2026-12-17T01:08:06Z",
+  "checkedAt": "2026-12-17T07:13:49Z",
   "stream": null,
-  "latestVod": null
+  "latestVod": {
+    "id": "2959849015",
+    "title": "Aliens vs. Predator: Requiem | Wolf Cleans Up Gunnison",
+    "createdAt": "2026-12-15T22:55:17Z",
+    "lengthSeconds": 10494
+  }
 }
