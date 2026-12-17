@@ -496,6 +496,8 @@ NAME_ALIASES = {
     "king s quest": "king s quest adventures of graham",
     "smt synchronicity prologue": "shin megami tensei synchronicity prologue",
     "soul reaver 2": "legacy of kain soul reaver 2",
+    # The SNES game Sparkster carries its full subtitle in the archive.
+    "sparkster": "sparkster rocket knight adventures 2",
 }
 
 
@@ -567,7 +569,7 @@ def split_game_list(part):
     if fold_name(part) in ONE_TITLE_COMMAS:
         return [part]
     m = re.match(r"^([^:]+):\s*(.+)$", part)
-    if m:
+    if m and not any(":" in p for p in parts[1:]):
         prefix, first = m.group(1).strip(), m.group(2).strip()
         inner = [p.strip() for p in re.split(r",\s+|\s+and\s+", first) if p.strip()]
         return [f"{prefix}: {inner[0]}"] + [f"{prefix} {p}" for p in inner[1:]]
