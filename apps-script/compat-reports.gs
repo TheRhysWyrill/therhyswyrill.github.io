@@ -55,6 +55,12 @@
  *      Settings (the gear icon) > Script Properties as GITHUB_TOKEN. The
  *      script only ever reads it from there, so it is never in this file,
  *      the page or a report. To revoke it, delete the token on GitHub.
+ *  10. To fire the video vault sync at 18:15 UK time each day instead of
+ *      waiting on GitHub's own cron (which can start hours late): set the
+ *      project time zone to London under Project Settings (the gear icon) >
+ *      Time zone, then run the vaultSyncTrigger function once from the
+ *      editor. It uses GITHUB_TOKEN from step 9. Re-running it replaces the
+ *      old trigger instead of adding a second one.
  *
  * If you edit this file later: Deploy > Manage deployments > the pencil icon on
  * the existing deployment > Version: New version > Deploy. The URL stays put.
@@ -83,6 +89,7 @@ var REVIEW_PROP  = 'REVIEW_TOKEN';
 var GITHUB_PROP  = 'GITHUB_TOKEN';
 var GITHUB_REPO  = 'TheRhysWyrill/therhyswyrill.github.io';
 var GITHUB_EVENT = 'report-submitted';
+var GITHUB_VAULT_EVENT = 'vault-sync';
 
 var HEADER = [
   'Timestamp', 'Game', 'Platform', 'Platform Slug', 'Emulator',
@@ -181,6 +188,63 @@ function triggerSnapshotSync() {
     }
   } catch (err) {
     console.warn('Could not ask the snapshot workflow to run: ' + err);
+  }
+}
+
+/**
+ * Asks the video vault sync workflow to run now. Run once from the editor to
+ * install the daily 18:15 trigger (see step 10 at the top of this file).
+ * Without GITHUB_TOKEN it logs a warning and adds nothing.
+ */
+function vaultSyncTrigger() {
+  var token = text(PropertiesService.getScriptProperties().getProperty(GITHUB_PROP));
+  if (!token) {
+    console.warn('No ' + GITHUB_PROP + ' script property, so no vault sync trigger was installed.');
+    return;
+  }
+
+  var zone = ScriptApp.getScriptTimeZone();
+  if (zone !== 'Europe/London') {
+    console.warn('Project time zone is ' + zone + ', not Europe/London. Set it under Project Settings so 18:15 lands at 18:15 UK time.');
+  }
+
+  ScriptApp.getProjectTriggers().forEach(function (trigger) {
+    if (trigger.getHandlerFunction() === 'sendVaultSync') ScriptApp.deleteTrigger(trigger);
+  });
+  ScriptApp.newTrigger('sendVaultSync')
+    .timeBased()
+    .everyDays(1)
+    .atHour(18)
+    .nearMinute(15)
+    .create();
+  console.log('Vault sync trigger installed for 18:15 (' + zone + ') each day.');
+}
+
+/** The trigger's target: sends the vault-sync dispatch to GitHub. */
+function sendVaultSync() {
+  var token = text(PropertiesService.getScriptProperties().getProperty(GITHUB_PROP));
+  if (!token) {
+    console.warn('No ' + GITHUB_PROP + ' script property, so the vault sync trigger has nothing to send.');
+    return;
+  }
+
+  try {
+    var response = UrlFetchApp.fetch('https://api.github.com/repos/' + GITHUB_REPO + '/dispatches', {
+      method: 'post',
+      contentType: 'application/json',
+      headers: {
+        authorization: 'Bearer ' + token,
+        accept: 'application/vnd.github+json'
+      },
+      payload: JSON.stringify({ event_type: GITHUB_VAULT_EVENT }),
+      muteHttpExceptions: true
+    });
+    var code = response.getResponseCode();
+    if (code < 200 || code > 299) {
+      console.warn('The vault sync dispatch answered ' + code + '.');
+    }
+  } catch (err) {
+    console.warn('Could not ask the vault sync workflow to run: ' + err);
   }
 }
 

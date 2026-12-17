@@ -30,6 +30,9 @@ DATES_PATH = os.path.join(OUTPUT_DIR, "video_dates.json")
 # channel archive; VOD playlists are stored (and counted) but never displayed.
 PLAYLISTS_PATH = os.path.join(OUTPUT_DIR, "playlists_trw.json")
 COMPLETE_JOURNEYS_PATH = os.path.join(OUTPUT_DIR, "complete_journeys.json")
+# The homepage and stats page read 'games completed' from Jekyll's data folder;
+# the playlist refresh rewrites it from the [Complete] playlists each sync.
+STATS_PATH = os.path.join("_data", "stats.json")
 # The VOD and TGA tabs fold a multi-part series into one card that links to
 # its playlist, so each of those channels keeps its own playlist snapshot.
 CHANNEL_PLAYLISTS = {
@@ -329,6 +332,31 @@ def write_json(path, data):
         json.dump(data, f, separators=(",", ":"), ensure_ascii=False)
 
 
+def write_stats(playlists):
+    """Write the homepage and stats page 'games completed' count.
+
+    One TRW playlist marked [Complete] is one finished game: a numbered
+    playthrough, or a livestream series played to the end. Counting them here
+    keeps the number in step with the vault on every sync instead of waiting
+    for a hand edit. Other keys already in the file are kept.
+    """
+    completed = sum(1 for p in playlists if p.get("complete"))
+    stats = {}
+    if os.path.exists(STATS_PATH):
+        try:
+            with open(STATS_PATH, encoding="utf-8") as f:
+                loaded = json.load(f)
+            if isinstance(loaded, dict):
+                stats = loaded
+        except (OSError, ValueError):
+            pass
+    stats["games_completed"] = completed
+    with open(STATS_PATH, "w", encoding="utf-8") as f:
+        json.dump(stats, f, indent=2, ensure_ascii=False)
+        f.write("\n")
+    print(f"  Games completed: {completed}")
+
+
 def refresh_playlists():
     """Refresh the playlist snapshots the TRW Vault tab reads."""
     print("Refreshing TRW playlists...")
@@ -339,6 +367,7 @@ def refresh_playlists():
     write_json(PLAYLISTS_PATH, playlists)
     print(f"  Playlists: {len(playlists)} "
           f"({sum(1 for p in playlists if p['complete'])} complete)")
+    write_stats(playlists)
 
     journeys = fetch_complete_journey_playlist(playlists)
     if journeys:

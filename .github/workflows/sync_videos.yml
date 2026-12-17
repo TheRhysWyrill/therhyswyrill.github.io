@@ -10,6 +10,12 @@ on:
         type: boolean
         default: false
 
+  # A daily time trigger in the compatibility spreadsheet's Apps Script sends
+  # this at 18:15 UK time. GitHub's own cron runs can start hours late, so this
+  # is the trigger that actually pins the sync to the evening.
+  repository_dispatch:
+    types: [vault-sync]
+
   # A daily incremental sync at 18:17 UTC, plus one full refresh a week so the
   # archive stays exactly in step with YouTube. Featured channels publish at
   # 17:00-18:00 UK time (17:00-18:00 UTC in GMT, 16:00-17:00 UTC in BST), so
@@ -74,7 +80,7 @@ jobs:
         git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
         # video_dates.json must be committed too: it is the accumulated upload
         # date store, and without it every run would re-date the same slice.
-        git add assets/data/video_dates.json assets/data/videos_*.json assets/data/latest_videos.json
+        git add assets/data/video_dates.json assets/data/videos_*.json assets/data/latest_videos.json _data/stats.json
         # The TRW tab reads the playlist list and the Complete Journey playlist.
         git add assets/data/playlists_trw.json assets/data/complete_journeys.json 2>/dev/null || true
         # VOD and TGA read their own playlist snapshots to fold a multi-part

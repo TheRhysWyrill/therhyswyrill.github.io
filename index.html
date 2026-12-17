@@ -102,8 +102,9 @@ layout: default
 <div class="backlog-stats-strip" aria-label="Backlog progress" data-rig="all">
     <div class="archive-container backlog-stats-inner">
         <span class="backlog-stat"><strong>{{ all_reviews.size }}</strong>&nbsp;games reviewed so far</span>
-        {% comment %} Completed count is maintained in _data/stats.json because the
-           playlist archive also contains VOD-only series that are not displayed. {% endcomment %}
+        {% comment %} Completed count lives in _data/stats.json and is rewritten by
+           the video vault sync from the playlists marked [Complete], VOD-only
+           series included. {% endcomment %}
         <span class="backlog-stat"><strong>{{ site.data.stats.games_completed }}</strong>&nbsp;games completed</span>
         <a class="backlog-stat backlog-stat-rec" href="/reviews/?verdict=recommended" title="Show all recommended reviews">&#10003;&nbsp;{{ rec_count }} recommended</a>
         <a class="backlog-stat backlog-stat-unsure" href="/reviews/?verdict=not-sure" title="Show all reviews I'm not sure about">?&nbsp;{{ unsure_count }} not sure</a>
