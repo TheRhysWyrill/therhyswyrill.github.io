@@ -1,12 +1,14 @@
-"""Keep _data/stats.json in step with the local Playnite export.
+"""Keep the website in step with the local Playnite export.
 
-Counts every .Completed and .Revisited tag in the Playnite games.csv, adds the
-3 channel completions that are no longer owned, and pushes only
-_data/stats.json when the remote file has a different number. It does not read
-or change the rest of the working tree, so local edits and untracked files are
-left alone.
+The Playnite Auto Library Exporter writes a stripped CSV at
+_data/completed_games.csv holding only entries tagged .Completed or .Revisited,
+then runs this script. The script counts those tags, adds the 3 channel
+completions that are no longer owned, and pushes only
+_data/completed_games.csv and _data/stats.json when either differs from the
+remote copy. It does not touch the rest of the working tree, so local edits and
+untracked files are left alone.
 
-Run from Task Scheduler or by hand:
+Run by hand:
     python sync_completed_count.py
 
 The CSV path can be overridden with the PLAYNITE_CSV environment variable.
@@ -19,14 +21,23 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from datetime import datetime
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent
 STATS_REL = "_data/stats.json"
+CSV_REL = "_data/completed_games.csv"
 EXTRA_COMPLETIONS = 3
-DEFAULT_CSV = REPO_ROOT.parent / "review-pipeline" / ".agents" / "skills" / "game-picker" / "games.csv"
+DEFAULT_CSV = REPO_ROOT / CSV_REL
 LOG_PATH = Path(tempfile.gettempdir()) / "trw_completed_count_sync.log"
 GIT = shutil.which("git") or "git"
+
+
+def say(message, *, error=False):
+    """Print when a console exists; pythonw has no stdout or stderr."""
+    stream = sys.stderr if error else sys.stdout
+    if stream is not None:
+        print(message, file=stream)
 
 
 def log(message):
@@ -36,7 +47,6 @@ def log(message):
             lines = LOG_PATH.read_text(encoding="utf-8", errors="replace").splitlines()[-200:]
             LOG_PATH.write_text("\n".join(lines) + "\n", encoding="utf-8")
         with open(LOG_PATH, "a", encoding="utf-8") as f:
-            from datetime import datetime
             f.write(f"{datetime.now().isoformat(timespec='seconds')} {message}\n")
     except OSError:
         pass
@@ -69,8 +79,8 @@ def git(args, *, input_data=None, env=None, check=True):
     return result
 
 
-def push_count(target):
-    """Create and push a one-file commit on top of the latest origin/master."""
+def push_files(target, csv_bytes):
+    """Create and push a commit with the stripped CSV and stats file if needed."""
     env = os.environ.copy()
     env["GIT_TERMINAL_PROMPT"] = "0"
     env["GCM_INTERACTIVE"] = "never"
@@ -81,19 +91,32 @@ def push_count(target):
 
         raw = git(["show", f"{parent}:{STATS_REL}"], env=env).stdout
         stats = json.loads(raw.decode("utf-8"))
-        if stats.get("games_completed") == target:
+        stats_changed = stats.get("games_completed") != target
+        if stats_changed:
+            stats["games_completed"] = target
+            stats_data = (json.dumps(stats, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
+
+        remote_csv = git(["show", f"{parent}:{CSV_REL}"], env=env, check=False)
+        csv_changed = remote_csv.returncode != 0 or remote_csv.stdout != csv_bytes
+
+        if not stats_changed and not csv_changed:
             return None
 
-        stats["games_completed"] = target
-        data = (json.dumps(stats, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
-
-        blob = git(["hash-object", "-w", "--stdin"], input_data=data, env=env).stdout.decode().strip()
         with tempfile.TemporaryDirectory() as tmp:
             index_env = env.copy()
             index_env["GIT_INDEX_FILE"] = str(Path(tmp) / "index")
             git(["read-tree", parent], env=index_env)
-            git(["update-index", "--add", "--cacheinfo", f"100644,{blob},{STATS_REL}"], env=index_env)
+
+            if csv_changed:
+                blob = git(["hash-object", "-w", "--stdin"], input_data=csv_bytes, env=env).stdout.decode().strip()
+                git(["update-index", "--add", "--cacheinfo", f"100644,{blob},{CSV_REL}"], env=index_env)
+
+            if stats_changed:
+                blob = git(["hash-object", "-w", "--stdin"], input_data=stats_data, env=env).stdout.decode().strip()
+                git(["update-index", "--add", "--cacheinfo", f"100644,{blob},{STATS_REL}"], env=index_env)
+
             tree = git(["write-tree"], env=index_env).stdout.decode().strip()
+
         commit = git(
             ["commit-tree", tree, "-p", parent, "-m", f"chore: update completed games count to {target}"],
             env=env,
@@ -101,31 +124,50 @@ def push_count(target):
 
         pushed = git(["push", "origin", f"{commit}:refs/heads/master"], env=env, check=False)
         if pushed.returncode == 0:
-            return commit
+            return commit, stats_changed, csv_changed
 
         log(f"push attempt {attempt} rejected, retrying: {pushed.stderr.decode('utf-8', errors='replace').strip()}")
-    raise RuntimeError("could not push the completed games count after 4 attempts")
+    raise RuntimeError("could not push the completed games data after 4 attempts")
 
 
-def main():
+def run_once():
     csv_path = Path(os.environ.get("PLAYNITE_CSV", str(DEFAULT_CSV)))
     try:
         total, completed, revisited = count_completed(csv_path)
-        commit = push_count(total)
-        if commit:
-            message = f"updated games_completed to {total} ({completed} completed + {revisited} revisited + {EXTRA_COMPLETIONS}) in {commit[:7]}"
-            print(message)
+        csv_bytes = csv_path.read_bytes()
+        result = push_files(total, csv_bytes)
+        if result:
+            commit, stats_changed, csv_changed = result
+            changed = []
+            if csv_changed:
+                changed.append("csv")
+            if stats_changed:
+                changed.append("count")
+            message = (
+                f"updated {', '.join(changed)} to {total} "
+                f"({completed} completed + {revisited} revisited + {EXTRA_COMPLETIONS}) in {commit[:7]}"
+            )
+            say(message)
             log(message)
         else:
             message = f"unchanged at {total} ({completed} completed + {revisited} revisited + {EXTRA_COMPLETIONS})"
             if "--verbose" in sys.argv:
-                print(message)
+                say(message)
             log(message)
         return 0
     except Exception as e:
         log(f"ERROR: {e}")
-        print(f"ERROR: {e}", file=sys.stderr)
+        say(f"ERROR: {e}", error=True)
         return 1
+
+
+def main():
+    if "--watch" in sys.argv:
+        import time
+        while True:
+            run_once()
+            time.sleep(300)
+    return run_once()
 
 
 if __name__ == "__main__":
