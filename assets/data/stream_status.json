@@ -1,11 +1,16 @@
 {
-  "isLive": false,
-  "checkedAt": "2026-12-17T07:13:49Z",
-  "stream": null,
+  "isLive": true,
+  "checkedAt": "2026-12-18T01:56:52Z",
+  "stream": {
+    "title": "Armed and Dangerous | Land Shark Gun vs King Forge's Army",
+    "game": "Games + Demos",
+    "viewers": 2,
+    "startedAt": "2026-12-17T23:18:06Z"
+  },
   "latestVod": {
-    "id": "2959849015",
-    "title": "Aliens vs. Predator: Requiem | Wolf Cleans Up Gunnison",
-    "createdAt": "2026-12-15T22:55:17Z",
-    "lengthSeconds": 10494
+    "id": "2961640010",
+    "title": "Armed and Dangerous | Land Shark Gun vs King Forge's Army",
+    "createdAt": "2026-12-17T23:18:11Z",
+    "lengthSeconds": 9521
   }
 }
