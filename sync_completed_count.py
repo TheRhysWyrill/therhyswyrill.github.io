@@ -162,11 +162,6 @@ def run_once():
 
 
 def main():
-    if "--watch" in sys.argv:
-        import time
-        while True:
-            run_once()
-            time.sleep(300)
     return run_once()
 
 
