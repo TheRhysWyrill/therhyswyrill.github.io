@@ -102,9 +102,9 @@ layout: default
 <div class="backlog-stats-strip" aria-label="Backlog progress" data-rig="all">
     <div class="archive-container backlog-stats-inner">
         <span class="backlog-stat"><strong>{{ all_reviews.size }}</strong>&nbsp;games reviewed so far</span>
-        {% comment %} Completed count lives in _data/stats.json and is maintained
-           by hand: the Playnite completed and revisited tags, plus 3 channel
-           completions no longer owned. {% endcomment %}
+        {% comment %} Completed count lives in _data/stats.json and is updated
+           automatically by sync_completed_count.py from the Playnite completed
+           and revisited tags, plus 3 channel completions no longer owned. {% endcomment %}
         <span class="backlog-stat"><strong>{{ site.data.stats.games_completed }}</strong>&nbsp;games completed</span>
         <a class="backlog-stat backlog-stat-rec" href="/reviews/?verdict=recommended" title="Show all recommended reviews">&#10003;&nbsp;{{ rec_count }} recommended</a>
         <a class="backlog-stat backlog-stat-unsure" href="/reviews/?verdict=not-sure" title="Show all reviews I'm not sure about">?&nbsp;{{ unsure_count }} not sure</a>

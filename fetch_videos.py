@@ -42,8 +42,9 @@ LIVESTREAM_VODS_PATH = os.path.join(OUTPUT_DIR, "livestream_vods.json")
 # remasters and re-recorded runs only appear on that channel.
 TGA_FULL_GAMES_PATH = os.path.join(OUTPUT_DIR, "tga_full_games.json")
 # The homepage and stats page read 'games completed' from Jekyll's data folder.
-# That count lives in _data/stats.json and is maintained by hand: the Playnite
-# completed and revisited tags, plus 3 channel completions no longer owned.
+# That count lives in _data/stats.json and is updated by sync_completed_count.py
+# from the Playnite completed and revisited tags, plus 3 channel completions no
+# longer owned.
 # The VOD and TGA tabs fold a multi-part series into one card that links to
 # its playlist, so each of those channels keeps its own playlist snapshot.
 CHANNEL_PLAYLISTS = {
