@@ -41,9 +41,9 @@ LIVESTREAM_VODS_PATH = os.path.join(OUTPUT_DIR, "livestream_vods.json")
 # Full game longplays on The Gaming Archive count as completions too: a few
 # remasters and re-recorded runs only appear on that channel.
 TGA_FULL_GAMES_PATH = os.path.join(OUTPUT_DIR, "tga_full_games.json")
-# The homepage and stats page read 'games completed' from Jekyll's data folder;
-# the playlist refresh rewrites it from the completed-game sources each sync.
-STATS_PATH = os.path.join("_data", "stats.json")
+# The homepage and stats page read 'games completed' from Jekyll's data folder.
+# That count lives in _data/stats.json and is maintained by hand: the Playnite
+# completed and revisited tags, plus 3 channel completions no longer owned.
 # The VOD and TGA tabs fold a multi-part series into one card that links to
 # its playlist, so each of those channels keeps its own playlist snapshot.
 CHANNEL_PLAYLISTS = {
@@ -709,41 +709,6 @@ def _load_or_none(path):
         return None
 
 
-def write_stats(playlists, journeys, full_games, stream_vods=None, tga_full_games=None):
-    """Write the homepage and stats page 'games completed' count.
-
-    Counted as unique games across the [Complete] TRW playlists, the Complete
-    Journey videos, the Full Game Livestream VODs, the older Livestream VODs
-    playlist and the TGA Full Games longplays, with a revisit counted once more
-    and a video that names several games counting each one. When a playlist
-    refresh failed, the copy on disk is read instead so the count does not drop.
-    Other keys already in the file are kept.
-    """
-    if journeys is None:
-        journeys = _load_or_none(COMPLETE_JOURNEYS_PATH)
-    if full_games is None:
-        full_games = _load_or_none(FULL_GAME_STREAMS_PATH)
-    if stream_vods is None:
-        stream_vods = _load_or_none(LIVESTREAM_VODS_PATH)
-    if tga_full_games is None:
-        tga_full_games = _load_or_none(TGA_FULL_GAMES_PATH)
-    completed = count_completed(playlists, journeys, full_games, stream_vods, tga_full_games)
-    stats = {}
-    if os.path.exists(STATS_PATH):
-        try:
-            with open(STATS_PATH, encoding="utf-8") as f:
-                loaded = json.load(f)
-            if isinstance(loaded, dict):
-                stats = loaded
-        except (OSError, ValueError):
-            pass
-    stats["games_completed"] = completed
-    with open(STATS_PATH, "w", encoding="utf-8") as f:
-        json.dump(stats, f, indent=2, ensure_ascii=False)
-        f.write("\n")
-    print(f"  Games completed: {completed}")
-
-
 def refresh_playlists():
     """Refresh the playlist snapshots the TRW Vault tab reads."""
     print("Refreshing TRW playlists...")
@@ -799,7 +764,7 @@ def refresh_playlists():
     else:
         print("  WARNING: no TGA Full Games extracted; keeping existing file unchanged.")
 
-    write_stats(playlists, journeys, full_games, stream_vods, tga_full_games)
+    # The completed count in _data/stats.json is maintained by hand.
 
 
 def apply_dates(videos, known):
