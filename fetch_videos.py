@@ -3,7 +3,6 @@ import json
 import os
 import re
 import subprocess
-import unicodedata
 import urllib.request
 import xml.etree.ElementTree as ET
 
@@ -28,7 +27,7 @@ DATES_PATH = os.path.join(OUTPUT_DIR, "video_dates.json")
 
 # The TRW tab shows one card per numbered Playthrough playlist plus the videos
 # in the Complete Journey playlist. These snapshots are refreshed with the
-# channel archive; VOD playlists are stored (and counted) but never displayed.
+# channel archive; VOD playlists are stored but never displayed.
 PLAYLISTS_PATH = os.path.join(OUTPUT_DIR, "playlists_trw.json")
 COMPLETE_JOURNEYS_PATH = os.path.join(OUTPUT_DIR, "complete_journeys.json")
 # Games finished in one stream sit in a playlist of their own. A single video
@@ -38,8 +37,7 @@ FULL_GAME_STREAMS_PATH = os.path.join(OUTPUT_DIR, "full_game_streams.json")
 # games already have a [Complete] playlist or a Complete Journey video, so
 # this source only adds the few single streams that never got one.
 LIVESTREAM_VODS_PATH = os.path.join(OUTPUT_DIR, "livestream_vods.json")
-# Full game longplays on The Gaming Archive count as completions too: a few
-# remasters and re-recorded runs only appear on that channel.
+# Full game longplays on The Gaming Archive are stored with the archive.
 TGA_FULL_GAMES_PATH = os.path.join(OUTPUT_DIR, "tga_full_games.json")
 # The homepage and stats page read 'games completed' from Jekyll's data folder.
 # That count lives in _data/stats.json and is updated by sync_completed_count.py
@@ -439,267 +437,6 @@ def write_json(path, data):
         json.dump(data, f, separators=(",", ":"), ensure_ascii=False)
 
 
-def completed_key(title, journey=False):
-    """One comparable key per finished game, plus whether it is a revisit.
-
-    Three sources describe the same completions in different words: numbered
-    playthroughs ("Playthrough #12: Game [Complete]"), livestream series ("Game
-    Livestream VODs [Complete]") and Complete Journey videos ("Game | Complete
-    Journey #883"). Folding them to the bare game name stops a game with both a
-    playthrough and a livestream from counting twice. A revisit is its own
-    completion, so the revisit flag is part of the key.
-    """
-    t = title
-    revisit = bool(re.search(r"\brevisit\b", t, re.I))
-    if journey:
-        t = re.sub(r"\s*\|\s*Complete Journey\s*#\d+.*$", "", t, flags=re.I)
-    # Newer Complete Journey titles add "| Full Playthrough" before the number.
-    t = re.sub(r"\s*\|\s*Full Playthrough\s*$", "", t, flags=re.I)
-    t = re.sub(r"\s*\[Complete\]\s*$", "", t, flags=re.I)
-    t = re.sub(r"^Playthrough #\d+:\s*", "", t)
-    t = re.sub(r"\s*\|\s*Revisit\s*$", "", t, flags=re.I)
-    t = re.sub(r"\s+-\s+(?:MCC\s+)?Revisit\s*$", "", t, flags=re.I)
-    # Older livestream series are named "... Streams [Complete]" rather than
-    # "... Livestreams [Complete]"; both name the game first, then the format.
-    t = re.sub(r"\s*(?:Livestream VODs|Livestreams|Streams)\s*$", "", t, flags=re.I)
-    return (_fold_completed_name(t), revisit)
-
-
-def _fold_completed_name(t):
-    """Fold a bare game name and apply the manual aliases.
-
-    "Game w/JoshBeGaming" marks a shared stream and "Game - MCC" marks the
-    Master Chief Collection version; both name the same game as the plain
-    title, so the tags are dropped before folding.
-    """
-    t = re.sub(r"\s+w/\S+.*$", "", t, flags=re.I)
-    t = re.sub(r"\s+-\s+MCC\s*$", "", t, flags=re.I)
-    name = fold_name(t)
-    return NAME_ALIASES.get(name, name)
-
-def is_numbered_playthrough(title):
-    return bool(re.match(r"Playthrough #\d+:", title))
-
-
-# Different entries for one game that folding alone cannot pair up. Keep this
-# short and only add a pair after seeing both titles: it is a manual call, not
-# a rule. Key is the shorter folded name, value the fuller one.
-NAME_ALIASES = {
-    "champions of norrath": "champions of norrath realms of everquest",
-    "spyro reignited": "spyro reignited trilogy",
-    "final fantasy type 0": "final fantasy type 0 hd",
-    # Shorter names used on some channel uploads for a game already counted.
-    "lord of the rings war in the north": "the lord of the rings war in the north",
-    "the chronicles of riddick butcher bay": "the chronicles of riddick escape from butcher bay",
-    "the chronicles of riddick dark athena": "the chronicles of riddick assault on dark athena",
-    "dead space remake": "dead space 2023",
-    "breath of death vii the beginning reimagined": "breath of death vii the beginning reanimated",
-    "king s quest": "king s quest adventures of graham",
-    "smt synchronicity prologue": "shin megami tensei synchronicity prologue",
-    "soul reaver 2": "legacy of kain soul reaver 2",
-    # The SNES game Sparkster carries its full subtitle in the archive.
-    "sparkster": "sparkster rocket knight adventures 2",
-    # Release variants and parts of one playthrough already counted by name.
-    "anomal agent": "anomaly agent",
-    "call of duty united offensive": "call of duty",
-    "distraint deluxe edition": "distraint",
-    "dark messiah of might and magic elements": "dark messiah of might and magic",
-}
-
-
-def fold_name(name):
-    """A name folded so punctuation and spelling variants compare equal.
-
-    "Alien: Isolation" and "Alien Isolation", "Pier Solar & The Great
-    Architects" and "Pier Solar And The Great Architects", and "Chicken Police:
-    Into the Hive!" and "Chicken Police: Into the Hive" are the same game: the
-    archive spells them differently between playlists and journeys. Fold
-    accents, ampersands, apostrophes and all punctuation to plain lower-case
-    words. A name with no Latin letters or digits is kept as it was, so two
-    such titles cannot collapse to one empty key.
-    """
-    t = unicodedata.normalize("NFKD", name)
-    t = "".join(c for c in t if not unicodedata.combining(c))
-    t = t.lower().replace("&", " and ")
-    t = re.sub(r"[^a-z0-9]+", " ", t).strip()
-    return t or re.sub(r"\s+", " ", name).strip().lower()
-
-
-STREAM_FORMAT_LABELS = {
-    "livestream vod", "livestream vods", "stream", "livestream",
-    "first/blind playthrough", "full playthrough", "first playthrough",
-    "blind playthrough", "vod",
-}
-
-# Older Livestream VODs titles mark the format and parts with a pipe section
-# such as "Livestream VOD 1/8", "[01]" or "First Playthrough".
-STREAM_PART_LABEL = re.compile(
-    r"^(?:livestream vods?|livestreams?|streams?|vod|first/blind playthrough|"
-    r"blind/full playthrough|full playthrough|first playthrough|"
-    r"blind playthrough|part|final)\b", re.I)
-STREAM_PART_TAG = re.compile(r"^\[.*\]$")
-# Streams that are tests or previews, not completions.
-STREAM_NOT_COMPLETION = re.compile(
-    r"\b(?:preview|first look|test stream|testing|benchmark\w*|"
-    r"back from the dead|mini pc)\b", re.I)
-
-# Completed playlists the owner does not count as games completed, as folded names.
-NOT_COUNTED = {
-    "battle los angeles",
-    "dummy life",
-    "muse dash",
-    "the legend of zelda ocarina of time randomizer",
-}
-
-# Comma-separated titles that are one game, not two.
-ONE_TITLE_COMMAS = {
-    "if on a winter s night four travelers",
-    "king s quest vi heir today gone tomorrow",
-    "below rusted gods",
-    "999 nine hours nine persons nine doors",
-    "dark messiah of might and magic",
-    "pokemon let s go eevee",
-}
-
-
-def split_game_list(part):
-    """Split one title part into the game names it lists.
-
-    "Pepsiman, Chameleon Twist and Wild 9" is three games. A comma inside a
-    number ("Warhammer 40,000") has no space after it, so it is left alone, and
-    only lower-case " and " splits, so "ToeJam And Earl" stays whole. A series
-    list that shares a heading ("Metal Slug: 2nd Mission, 5, 6, Advance and XX"
-    or "Metal Slug 1, X, 3, 4 and 1st Mission") gives every item the heading.
-    """
-    part = part.strip()
-    if not part:
-        return []
-    parts = [p.strip() for p in re.split(r",\s+|\s+and\s+", part) if p.strip()]
-    if len(parts) == 1:
-        return parts
-    if fold_name(part) in ONE_TITLE_COMMAS:
-        return [part]
-    m = re.match(r"^([^:]+):\s*(.+)$", part)
-    if m and not any(":" in p for p in parts[1:]):
-        prefix, first = m.group(1).strip(), m.group(2).strip()
-        inner = [p.strip() for p in re.split(r",\s+|\s+and\s+", first) if p.strip()]
-        return [f"{prefix}: {inner[0]}"] + [f"{prefix} {p}" for p in inner[1:]]
-    m = re.match(r"^(.+?)\s+(?:\d+|[IVX]+)$", parts[0])
-    if m:
-        prefix = m.group(1)
-        return [parts[0]] + [f"{prefix} {p}" for p in parts[1:]]
-    return parts
-
-
-def split_stream_names(title):
-    """Every game a Full Game Livestream VOD video covers.
-
-    The title is pipe-separated: game names, then format labels such as
-    "Livestream VOD" or "First/Blind Playthrough | Stream", and sometimes a
-    part number ("2/2") or another game after the label.
-    """
-    names = []
-    for part in title.split("|"):
-        part = part.strip()
-        if not part:
-            continue
-        if part.lower() in STREAM_FORMAT_LABELS or re.fullmatch(r"\d+\s*/\s*\d+", part):
-            continue
-        # Some titles put "Stream" after the game name ("Minit Stream").
-        part = re.sub(r"\s+Stream\s*-.*$", "", part, flags=re.I)
-        part = re.sub(r"\s+Stream$", "", part, flags=re.I)
-        names.extend(split_game_list(part))
-    return names
-
-
-def stream_vod_names(title):
-    """Every game named in a main Livestream VODs playlist title.
-
-    Older VOD titles put "Stream" after the game name, keep part markers as
-    extra pipe sections ("1/5", "[01]", "Livestream VOD 1/8") and sometimes
-    list more than one game.
-    """
-    names = []
-    for part in title.split("|"):
-        part = part.strip()
-        if not part:
-            continue
-        low = part.lower()
-        if low in STREAM_FORMAT_LABELS or re.fullmatch(r"\d+\s*/\s*\d+", part):
-            continue
-        if STREAM_PART_LABEL.match(low) or STREAM_PART_TAG.match(part) or re.fullmatch(r"\d+", part):
-            continue
-        part = re.sub(r"\s+\d+\s*/\s*\d+\s*$", "", part)
-        part = re.sub(r"\s+Stream\s*-.*$", "", part, flags=re.I)
-        part = re.sub(r"\s+Stream$", "", part, flags=re.I)
-        names.extend(split_game_list(part))
-    return names
-
-
-def tga_full_game_name(title):
-    """The game name in a Full Games longplay title on The Gaming Archive."""
-    head = title.split("|")[0].strip()
-    head = re.sub(r"\s+Full Gameplay\s*$", "", head, flags=re.I)
-    head = re.sub(r"\s+Full Game\s*$", "", head, flags=re.I)
-    head = re.sub(r"\s+Full\s*$", "", head, flags=re.I)
-    return head
-
-
-def count_completed(playlists, journeys, full_games=None, stream_vods=None, tga_full_games=None):
-    """How many games were finished, revisits included.
-
-    A livestream series and a numbered playthrough of the same game are one
-    completion, and so are a Complete Journey video, a Full Game Livestream VOD
-    and its livestream series. A revisit counts once more, and each numbered
-    playthrough counts on its own, because a second numbered run is another
-    playthrough (a replay, or a different game that happens to share the name,
-    such as DOOM or Prey).
-    """
-    plain = {}       # folded name -> [numbered playthroughs, has other entry]
-    revisit_names = set()
-
-    def add(title, journey=False):
-        name, revisit = completed_key(title, journey=journey)
-        if name in NOT_COUNTED:
-            return
-        if revisit:
-            revisit_names.add(name)
-            return
-        entry = plain.setdefault(name, [0, False])
-        if not journey and is_numbered_playthrough(title):
-            entry[0] += 1
-        else:
-            entry[1] = True
-
-    def add_name(game):
-        key = _fold_completed_name(game)
-        if key in NOT_COUNTED:
-            return
-        entry = plain.setdefault(key, [0, False])
-        entry[1] = True
-
-    for p in playlists:
-        if p.get("complete"):
-            add(p["title"])
-    for v in (journeys or {}).get("videos", []):
-        add(v["title"], journey=True)
-    for v in (full_games or {}).get("videos", []):
-        for game in split_stream_names(v["title"]):
-            add_name(game)
-    for v in (stream_vods or {}).get("videos", []):
-        if STREAM_NOT_COMPLETION.search(v["title"]):
-            continue
-        for game in stream_vod_names(v["title"]):
-            add_name(game)
-    for v in (tga_full_games or {}).get("videos", []):
-        name = tga_full_game_name(v["title"])
-        if not name or name.strip().upper() == "NA":
-            continue
-        add_name(name)
-
-    return sum(max(runs, 1 if other else 0) for runs, other in plain.values()) + len(revisit_names)
-
-
 def _load_or_none(path):
     if not os.path.exists(path):
         return None
@@ -765,7 +502,6 @@ def refresh_playlists():
     else:
         print("  WARNING: no TGA Full Games extracted; keeping existing file unchanged.")
 
-    # The completed count in _data/stats.json is maintained by hand.
 
 
 def apply_dates(videos, known):

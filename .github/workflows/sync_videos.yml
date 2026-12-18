@@ -81,7 +81,7 @@ jobs:
         # video_dates.json must be committed too: it is the accumulated upload
         # date store, and without it every run would re-date the same slice.
         git add assets/data/video_dates.json assets/data/videos_*.json assets/data/latest_videos.json assets/data/full_game_streams.json _data/stats.json
-        # Older stream VODs and TGA full game longplays feed the completed count.
+        # Older stream VODs and TGA full game longplays feed the Vault.
         git add assets/data/livestream_vods.json assets/data/tga_full_games.json 2>/dev/null || true
         # The TRW tab reads the playlist list and the Complete Journey playlist.
         git add assets/data/playlists_trw.json assets/data/complete_journeys.json 2>/dev/null || true
