@@ -1,16 +1,11 @@
 {
-  "isLive": true,
-  "checkedAt": "2026-12-19T01:54:36Z",
-  "stream": {
-    "title": "Touhou Luna Nights | Knives That Hang Until Time Restarts",
-    "game": "Games + Demos",
-    "viewers": 1,
-    "startedAt": "2026-12-18T23:06:35Z"
-  },
+  "isLive": false,
+  "checkedAt": "2026-12-19T07:29:24Z",
+  "stream": null,
   "latestVod": {
-    "id": "2962528966",
-    "title": "Touhou Luna Nights | Knives That Hang Until Time Restarts",
-    "createdAt": "2026-12-18T23:06:40Z",
-    "lengthSeconds": 10076
+    "id": "2961640010",
+    "title": "Armed and Dangerous | Land Shark Gun vs King Forge's Army",
+    "createdAt": "2026-12-17T23:18:11Z",
+    "lengthSeconds": 16085
   }
 }
