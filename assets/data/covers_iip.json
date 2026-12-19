@@ -35020,6 +35020,23 @@
     "publisher": "Microids, XS Games",
     "year": 2004
    },
+   "Knights of the Temple: Infernal Crusade": {
+    "alt": [
+     "圣堂骑士团",
+     "Тамплиеры: Крестовый поход",
+     "Infernal Crusade",
+     "Templar.exe",
+     "KOTT"
+    ],
+    "cover": "https://images.igdb.com/igdb/image/upload/t_cover_big/co1utw.jpg",
+    "developer": "Starbreeze Studios",
+    "genres": [
+     "Hack and slash/Beat 'em up",
+     "Adventure"
+    ],
+    "publisher": "TDK Mediactive",
+    "year": 2004
+   },
    "Land of the Dead: Road To Fiddler's Green": {
     "cover": "https://images.igdb.com/igdb/image/upload/t_cover_big/co9r9s.jpg",
     "developer": "Brainbox Games",
@@ -35582,6 +35599,10 @@
     ],
     "publisher": "Microsoft Game Studios, Zoo Digital, Climax Group",
     "year": 2004
+   },
+   "TOCA Race Driver": {
+    "cover": "https://images.igdb.com/igdb/image/upload/t_cover_big/co73vr.jpg",
+    "year": 2003
    },
    "Tenchu: Return from Darkness": {
     "alt": [
@@ -44777,6 +44798,6 @@
    }
   }
  },
- "updated": "2026-12-18T10:08:10Z",
+ "updated": "2026-12-19T09:42:37Z",
  "version": 4
 }
