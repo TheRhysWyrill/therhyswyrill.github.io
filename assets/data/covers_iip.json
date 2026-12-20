@@ -35394,6 +35394,18 @@
     "publisher": "Microsoft Game Studios",
     "year": 2004
    },
+   "Rayman 3 Hoodlum Havoc": {
+    "alt": [
+     "Rayman 3"
+    ],
+    "cover": "https://images.igdb.com/igdb/image/upload/t_cover_big/co3jky.jpg",
+    "developer": "Ubisoft Shanghai, Ubisoft Montpellier, Zonic Limited",
+    "genres": [
+     "Platform"
+    ],
+    "publisher": "Feral Interactive",
+    "year": 2003
+   },
    "Raze's Hell": {
     "cover": "https://images.igdb.com/igdb/image/upload/t_cover_big/co43na.jpg",
     "developer": "Artech Studios",
@@ -35618,6 +35630,23 @@
     "publisher": "Activision, FromSoftware",
     "year": 2004
    },
+   "The Lord of the Rings: The Third Age": {
+    "alt": [
+     "LE SEIGNEUR DES ANNEAUX : Le Tiers Age",
+     "LOTR",
+     "LOTR: TTA"
+    ],
+    "cover": "https://images.igdb.com/igdb/image/upload/t_cover_big/co20oe.jpg",
+    "developer": "EA Redwood Shores",
+    "genres": [
+     "Role-playing (RPG)",
+     "Strategy",
+     "Turn-based strategy (TBS)",
+     "Tactical"
+    ],
+    "publisher": "Electronic Arts",
+    "year": 2004
+   },
    "The Lord of the Rings: The Two Towers": {
     "alt": [
      "Der Herr der Ringe: Die zwei Türme",
@@ -35658,6 +35687,19 @@
     ],
     "publisher": "Midway Games, Zoo Digital",
     "year": 2004
+   },
+   "The Warriors": {
+    "alt": [
+     "Warriors"
+    ],
+    "cover": "https://images.igdb.com/igdb/image/upload/t_cover_big/co2yzp.jpg",
+    "developer": "Rockstar Toronto, Rockstar Leeds",
+    "genres": [
+     "Fighting",
+     "Hack and slash/Beat 'em up"
+    ],
+    "publisher": "Take-Two Interactive, Rockstar Games",
+    "year": 2005
    },
    "ToeJam & Earl III: Mission to Earth": {
     "alt": [
@@ -44798,6 +44840,6 @@
    }
   }
  },
- "updated": "2026-12-19T09:42:37Z",
+ "updated": "2026-12-20T09:48:08Z",
  "version": 4
 }
