@@ -1,6 +1,11 @@
 {
   "isLive": false,
-  "checkedAt": "2026-12-20T14:49:36Z",
+  "checkedAt": "2026-12-20T22:09:59Z",
   "stream": null,
-  "latestVod": null
+  "latestVod": {
+    "id": "2961640010",
+    "title": "Armed and Dangerous | Land Shark Gun vs King Forge's Army",
+    "createdAt": "2026-12-17T23:18:11Z",
+    "lengthSeconds": 16085
+  }
 }
