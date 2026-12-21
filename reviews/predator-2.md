@@ -4,7 +4,7 @@ date: 2019-09-20
 game_title: "Predator 2"
 permalink: /reviews/predator-2/
 verdict: recommended
-platform: "Mega Drive"
+platform: "Sega Mega Drive"
 release_year: 1992
 genre: "Shooter"
 summary: "A gloriously silly top-down arcade shooter where a hunter's targeting laser turns every hostage rescue into a race, carried by generous checkpoints and a runtime of half an hour."

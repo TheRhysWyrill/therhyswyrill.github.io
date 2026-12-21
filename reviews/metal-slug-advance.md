@@ -4,7 +4,7 @@ date: 2026-12-12
 game_title: "Metal Slug Advance"
 permalink: /reviews/metal-slug-advance/
 verdict: recommended
-platform: "Game Boy Advance"
+platform: "GBA"
 release_year: 2004
 genre: "Shooter"
 summary: "A generous start, with a health bar and checkpoints replacing the arcade one-hit rule, undone by bosses that change their minds and a closing fight that cannot be read."

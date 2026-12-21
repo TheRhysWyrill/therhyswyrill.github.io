@@ -4,7 +4,7 @@ date: 2019-07-14
 game_title: "Streets of Rage"
 permalink: /reviews/streets-of-rage/
 verdict: recommended
-platform: "Mega Drive"
+platform: "Sega Mega Drive"
 release_year: 1991
 genre: "Beat 'em up"
 summary: "The founding brawler of a beloved trilogy, still carried by its grab-and-suplex combat and crackly era charm, though stiff movement and cheap enemy hits keep it a rough first draft."
