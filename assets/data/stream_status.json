@@ -1,11 +1,16 @@
 {
-  "isLive": false,
-  "checkedAt": "2026-12-20T22:09:59Z",
-  "stream": null,
+  "isLive": true,
+  "checkedAt": "2026-12-21T23:31:58Z",
+  "stream": {
+    "title": "A Juggler's Tale, LUNA The Shadow Dust, Mighty Goose | Puppet Strings, a Lantern and a Cannon",
+    "game": "Games + Demos",
+    "viewers": 2,
+    "startedAt": "2026-12-21T22:55:13Z"
+  },
   "latestVod": {
-    "id": "2961640010",
-    "title": "Armed and Dangerous | Land Shark Gun vs King Forge's Army",
-    "createdAt": "2026-12-17T23:18:11Z",
-    "lengthSeconds": 16085
+    "id": "2965331705",
+    "title": "A Juggler's Tale, LUNA The Shadow Dust, Mighty Goose | Puppet Strings, a Lantern and a Cannon",
+    "createdAt": "2026-12-21T22:55:18Z",
+    "lengthSeconds": 2200
   }
 }
