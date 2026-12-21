@@ -2,7 +2,7 @@
 layout: review
 date: 2021-09-19
 game_title: "Metroid Prime 3 Corruption"
-permalink: "/reviews/metroid-prime-3-corruption/"
+permalink: /reviews/metroid-prime-3-corruption/
 verdict: recommended
 platform: "Wii"
 release_year: 2007

@@ -2,7 +2,7 @@
 layout: review
 date: 2020-01-04
 game_title: "Planet RIX-13"
-permalink: "/reviews/planet-rix-13/"
+permalink: /reviews/planet-rix-13/
 verdict: recommended
 platform: "Xbox One"
 release_year: 2019

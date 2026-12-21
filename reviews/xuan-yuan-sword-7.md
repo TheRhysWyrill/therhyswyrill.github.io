@@ -2,7 +2,7 @@
 layout: review
 date: 2021-10-27
 game_title: "Xuan-Yuan Sword VII"
-permalink: "/reviews/xuan-yuan-sword-7/"
+permalink: /reviews/xuan-yuan-sword-7/
 verdict: recommended
 platform: "Xbox Series X"
 release_year: 2020

@@ -2,7 +2,7 @@
 layout: review
 date: 2019-12-17
 game_title: "Frog Detective: The Haunted Island"
-permalink: "/reviews/frog-detective-the-haunted-island/"
+permalink: /reviews/frog-detective-the-haunted-island/
 verdict: recommended
 platform: "PC"
 release_year: 2018

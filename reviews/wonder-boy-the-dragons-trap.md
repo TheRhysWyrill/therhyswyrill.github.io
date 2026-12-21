@@ -2,7 +2,7 @@
 layout: review
 date: 2020-04-02
 game_title: "Wonder Boy: The Dragon's Trap"
-permalink: "/reviews/wonder-boy-the-dragons-trap/"
+permalink: /reviews/wonder-boy-the-dragons-trap/
 verdict: recommended
 platform: "Xbox One"
 release_year: 2017

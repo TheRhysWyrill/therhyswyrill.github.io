@@ -2,7 +2,7 @@
 layout: review
 date: 2022-05-18
 game_title: "GetsuFumaDen Undying Moon"
-permalink: "/reviews/getsufumaden-undying-moon/"
+permalink: /reviews/getsufumaden-undying-moon/
 verdict: recommended
 platform: "PC"
 release_year: 2021

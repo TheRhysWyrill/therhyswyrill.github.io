@@ -2,7 +2,7 @@
 layout: review
 date: 2020-04-15
 game_title: "ToeJam And Earl"
-permalink: "/reviews/toejam-and-earl/"
+permalink: /reviews/toejam-and-earl/
 verdict: recommended
 platform: "Sega Mega Drive"
 release_year: 1991

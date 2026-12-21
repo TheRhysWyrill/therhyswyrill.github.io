@@ -2,7 +2,7 @@
 layout: review
 date: 2021-09-21
 game_title: "Salt and Sanctuary"
-permalink: "/reviews/salt-and-sanctuary/"
+permalink: /reviews/salt-and-sanctuary/
 verdict: recommended
 platform: "Xbox Series X"
 release_year: 2016

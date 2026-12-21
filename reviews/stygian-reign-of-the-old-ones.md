@@ -2,7 +2,7 @@
 layout: review
 date: 2019-11-20
 game_title: "Stygian: Reign of the Old Ones"
-permalink: "/reviews/stygian-reign-of-the-old-ones/"
+permalink: /reviews/stygian-reign-of-the-old-ones/
 verdict: recommended
 platform: "PC"
 release_year: 2019

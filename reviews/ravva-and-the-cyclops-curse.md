@@ -2,7 +2,7 @@
 layout: review
 date: 2020-01-10
 game_title: "Ravva And The Cyclops Curse"
-permalink: "/reviews/ravva-and-the-cyclops-curse/"
+permalink: /reviews/ravva-and-the-cyclops-curse/
 verdict: recommended
 platform: "PC"
 release_year: 2019

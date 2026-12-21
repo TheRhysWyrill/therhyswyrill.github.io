@@ -2,7 +2,7 @@
 layout: review
 date: 2020-05-09
 game_title: "Titan Souls"
-permalink: "/reviews/titan-souls/"
+permalink: /reviews/titan-souls/
 verdict: recommended
 platform: "PC"
 release_year: 2015

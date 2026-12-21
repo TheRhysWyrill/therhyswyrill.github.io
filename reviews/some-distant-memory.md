@@ -2,7 +2,7 @@
 layout: review
 date: 2020-02-04
 game_title: "Some Distant Memory"
-permalink: "/reviews/some-distant-memory/"
+permalink: /reviews/some-distant-memory/
 verdict: recommended
 platform: "PC"
 release_year: 2019

@@ -4,7 +4,7 @@ date: 2026-12-11
 game_title: "Metal Slug: 1st Mission"
 permalink: /reviews/metal-slug-1st-mission/
 verdict: not-recommended
-platform: "Neo Geo Pocket Colour"
+platform: "Neo Geo Pocket Color"
 release_year: 1999
 genre: "Shooter"
 summary: "A scaled-down run-and-gun whose failed missions reroute the campaign, an idea worth keeping, buried under swapped inputs, silent bosses and a pistol that does too little."

@@ -2,7 +2,7 @@
 layout: review
 date: 2021-11-12
 game_title: "Metroid: Samus Returns"
-permalink: "/reviews/metroid-samus-returns/"
+permalink: /reviews/metroid-samus-returns/
 verdict: recommended
 platform: "N3DS"
 release_year: 2017

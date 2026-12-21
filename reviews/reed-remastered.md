@@ -2,7 +2,7 @@
 layout: review
 date: 2020-05-29
 game_title: "Reed Remastered"
-permalink: "/reviews/reed-remastered/"
+permalink: /reviews/reed-remastered/
 verdict: recommended
 platform: "Xbox Series X"
 release_year: 2020

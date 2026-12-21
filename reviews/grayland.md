@@ -2,7 +2,7 @@
 layout: review
 date: 2020-01-28
 game_title: "Grayland"
-permalink: "/reviews/grayland/"
+permalink: /reviews/grayland/
 verdict: recommended
 platform: "PC"
 release_year: 2019

@@ -2,7 +2,7 @@
 layout: review
 date: 2021-11-01
 game_title: "The Medium"
-permalink: "/reviews/the-medium/"
+permalink: /reviews/the-medium/
 verdict: recommended
 platform: "Xbox Series X"
 release_year: 2021

@@ -2,7 +2,7 @@
 layout: review
 date: 2021-09-15
 game_title: "Greak: Memories of Azur"
-permalink: "/reviews/greak-memories-of-azur/"
+permalink: /reviews/greak-memories-of-azur/
 verdict: recommended
 platform: "Xbox Series X"
 release_year: 2021

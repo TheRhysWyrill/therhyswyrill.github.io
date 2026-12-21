@@ -2,7 +2,7 @@
 layout: review
 date: 2026-09-21
 game_title: "LOVE ETERNAL"
-permalink: "/reviews/love-eternal/"
+permalink: /reviews/love-eternal/
 verdict: recommended
 platform: "PC"
 release_year: 2026

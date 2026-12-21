@@ -2,7 +2,7 @@
 layout: review
 date: 2020-03-09
 game_title: "What Remains of Edith Finch"
-permalink: "/reviews/what-remains-of-edith-finch/"
+permalink: /reviews/what-remains-of-edith-finch/
 verdict: recommended
 platform: "Xbox One"
 release_year: 2017

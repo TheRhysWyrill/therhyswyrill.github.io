@@ -2,7 +2,7 @@
 layout: review
 date: 2019-12-17
 game_title: "Frog Detective 2: The Case Of The Invisible Wizard"
-permalink: "/reviews/frog-detective-2-the-case-of-the-invisible-wizard/"
+permalink: /reviews/frog-detective-2-the-case-of-the-invisible-wizard/
 verdict: recommended
 platform: "PC"
 release_year: 2019

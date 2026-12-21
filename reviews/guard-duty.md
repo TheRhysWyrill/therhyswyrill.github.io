@@ -2,7 +2,7 @@
 layout: review
 date: 2020-05-07
 game_title: "Guard Duty"
-permalink: "/reviews/guard-duty/"
+permalink: /reviews/guard-duty/
 verdict: recommended
 platform: "Xbox One"
 release_year: 2019

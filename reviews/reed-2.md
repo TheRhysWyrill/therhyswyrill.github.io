@@ -2,7 +2,7 @@
 layout: review
 date: 2020-05-29
 game_title: "Reed 2"
-permalink: "/reviews/reed-2/"
+permalink: /reviews/reed-2/
 verdict: recommended
 platform: "Xbox Series X"
 release_year: 2019

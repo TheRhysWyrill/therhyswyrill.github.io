@@ -2,7 +2,7 @@
 layout: review
 date: 2019-12-08
 game_title: "OVIVO"
-permalink: "/reviews/ovivo/"
+permalink: /reviews/ovivo/
 verdict: recommended
 platform: "Xbox One"
 release_year: 2016

@@ -2,7 +2,7 @@
 layout: review
 date: 2020-04-27
 game_title: "Red Bow"
-permalink: "/reviews/red-bow/"
+permalink: /reviews/red-bow/
 verdict: recommended
 platform: "PC"
 release_year: 2019

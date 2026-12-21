@@ -2,14 +2,14 @@
 layout: review
 date: 2026-09-01
 game_title: "Scribblenauts Unmasked: A DC Comics Adventure"
-permalink: /reviews/scribblenauts-unmasked-a-dc-comics-adventure/
+permalink: /reviews/scribblenauts-unmasked/
 verdict: recommended
 platform: "PC"
 release_year: 2013
 genre: "Action, Puzzle"
 specs: "AMD Ryzen 9 7950X | Radeon RX 7800 XT | SteamOS"
 summary: "A likeable superhero sandbox built on unrestricted word-creation, weakened by shallow randomised tasks, awkward controls and a temperamental camera."
-image: "/assets/img/reviews/scribblenauts-unmasked-a-dc-comics-adventure.webp"
+image: "/assets/img/reviews/scribblenauts-unmasked.webp"
 ---
 
 In a comic-book city, two siblings land, and their Starites scatter across a dozen famous places. Narration carries it. Maxwell writes a word, and the word becomes a hero, a shield or a very small jetpack. On a single map sit Gotham, Metropolis, OA, Central City, Atlantis and Paradise Island. A notebook turns each stop into a sandbox with a dozen loose tasks.

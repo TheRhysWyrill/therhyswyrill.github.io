@@ -2,14 +2,14 @@
 layout: review
 date: 2026-02-15
 game_title: "Hidden Through Time 2 Myths & Magic"
-permalink: /reviews/hidden-through-time-2-myths-and-magic/
+permalink: /reviews/hidden-through-time-2-myths-magic/
 verdict: recommended
 platform: "PC"
 release_year: 2024
 genre: "Puzzle"
 specs: "AMD Ryzen 9 7950X | Radeon RX 7800 XT | SteamOS"
 summary: "Charming mythological era-hopping with weather-transformed maps, undermined by a misleading secret-item UI and the occasional invisible target."
-image: "/assets/img/reviews/hidden-through-time-2-myths-and-magic.webp"
+image: "/assets/img/reviews/hidden-through-time-2-myths-magic.webp"
 ---
 
 Thirty-two hand-drawn dioramas span four mythological eras, and each one hides its population in plain sight. A teenage witch navigates an eighties high school of proms and film studios, a sailor's voyages pass through Arabian Nights Baghdad, Greek myth stages its theatre and labours, and the Middle Ages close with lakes, elves and a necromancer's tower. Each level works as a living illustration before it works as a search. The package carries no expansion content, so the campaign itself bears the whole weight.

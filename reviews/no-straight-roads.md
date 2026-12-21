@@ -2,7 +2,7 @@
 layout: review
 date: 2022-04-22
 game_title: "No Straight Roads"
-permalink: "/reviews/no-straight-roads/"
+permalink: /reviews/no-straight-roads/
 verdict: recommended
 platform: "Xbox Series X"
 release_year: 2020
