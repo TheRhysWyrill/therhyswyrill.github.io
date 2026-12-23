@@ -34892,6 +34892,19 @@
     "publisher": "Ubi Soft Entertainment",
     "year": 2003
    },
+   "Ghost Squad": {
+    "alt": [
+     "Ghost Squad: Evolution"
+    ],
+    "cover": "https://images.igdb.com/igdb/image/upload/t_cover_big/co6fle.jpg",
+    "developer": "Sega AM2, Polygon Magic",
+    "genres": [
+     "Shooter",
+     "Arcade"
+    ],
+    "publisher": "Sega",
+    "year": 2004
+   },
    "Grabbed by the Ghoulies": {
     "cover": "https://images.igdb.com/igdb/image/upload/t_cover_big/co2xci.jpg",
     "developer": "Rare",
@@ -35732,6 +35745,20 @@
     "publisher": "Activision",
     "year": 2003
    },
+   "Total Overdose": {
+    "alt": [
+     "无可救药",
+     "Total Overdose: A Gunslinger's Tale in Mexico"
+    ],
+    "cover": "https://images.igdb.com/igdb/image/upload/t_cover_big/co1p3i.jpg",
+    "developer": "Deadline Games",
+    "genres": [
+     "Shooter",
+     "Adventure"
+    ],
+    "publisher": "SCi Entertainment, Eidos Interactive",
+    "year": 2005
+   },
    "Tron 2.0": {
     "alt": [
      "Tron 2.0 Killer App"
@@ -35811,6 +35838,12 @@
     ],
     "publisher": "THQ",
     "year": 2002
+   },
+   "Wangan Midnight Maximum Tune": {
+    "cover": "https://images.igdb.com/igdb/image/upload/t_cover_big/co7hka.jpg",
+    "developer": "Namco Limited",
+    "publisher": "Namco Limited",
+    "year": 2004
    },
    "Warpath": {
     "alt": [
@@ -44840,6 +44873,6 @@
    }
   }
  },
- "updated": "2026-12-22T10:53:53Z",
+ "updated": "2026-12-23T11:00:47Z",
  "version": 4
 }
