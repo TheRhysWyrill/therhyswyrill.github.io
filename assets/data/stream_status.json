@@ -1,16 +1,11 @@
 {
-  "isLive": true,
-  "checkedAt": "2026-12-24T02:44:52Z",
-  "stream": {
-    "title": "Ghost Squad | Shoot the E-Marker Before It Fires",
-    "game": "Games + Demos",
-    "viewers": 1,
-    "startedAt": "2026-12-23T22:47:16Z"
-  },
+  "isLive": false,
+  "checkedAt": "2026-12-24T09:29:11Z",
+  "stream": null,
   "latestVod": {
     "id": "2967165929",
     "title": "Ghost Squad | Shoot the E-Marker Before It Fires",
     "createdAt": "2026-12-23T22:47:21Z",
-    "lengthSeconds": 14251
+    "lengthSeconds": 17837
   }
 }
