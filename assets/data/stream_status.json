@@ -1,11 +1,16 @@
 {
-  "isLive": false,
-  "checkedAt": "2026-12-22T04:10:45Z",
-  "stream": null,
+  "isLive": true,
+  "checkedAt": "2026-12-24T02:44:52Z",
+  "stream": {
+    "title": "Ghost Squad | Shoot the E-Marker Before It Fires",
+    "game": "Games + Demos",
+    "viewers": 1,
+    "startedAt": "2026-12-23T22:47:16Z"
+  },
   "latestVod": {
-    "id": "2965331705",
-    "title": "A Juggler's Tale, LUNA The Shadow Dust, Mighty Goose | Puppet Strings, a Lantern and a Cannon",
-    "createdAt": "2026-12-21T22:55:18Z",
-    "lengthSeconds": 12880
+    "id": "2967165929",
+    "title": "Ghost Squad | Shoot the E-Marker Before It Fires",
+    "createdAt": "2026-12-23T22:47:21Z",
+    "lengthSeconds": 14251
   }
 }
