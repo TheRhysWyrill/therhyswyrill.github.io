@@ -42,6 +42,7 @@ playwright-report/
 
 # Misc
 *-test.md
+!reviews/*-test.md
 *copy.md
 test/*
 /type-on-strap*/*
