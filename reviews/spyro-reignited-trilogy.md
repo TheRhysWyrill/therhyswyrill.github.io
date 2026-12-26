@@ -3,7 +3,7 @@ layout: review
 date: 2019-09-21
 game_title: "Spyro Reignited Trilogy"
 permalink: /reviews/spyro-reignited-trilogy/
-verdict: "Recommended"
+verdict: recommended
 platform: "Xbox One"
 release_year: 2018
 genre: "Platformer"

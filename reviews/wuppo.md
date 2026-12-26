@@ -3,7 +3,7 @@ layout: review
 date: 2018-11-15
 game_title: "Wuppo"
 permalink: /reviews/wuppo/
-verdict: "Recommended"
+verdict: recommended
 platform: "Xbox One"
 release_year: 2016
 genre: "Adventure, Platformer"

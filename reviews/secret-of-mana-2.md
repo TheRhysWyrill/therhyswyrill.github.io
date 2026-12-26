@@ -3,7 +3,7 @@ layout: review
 date: 2019-09-21
 game_title: "Secret of Mana 2"
 permalink: /reviews/secret-of-mana-2/
-verdict: "Recommended"
+verdict: recommended
 platform: "SNES"
 release_year: 1995
 genre: "Action, RPG"

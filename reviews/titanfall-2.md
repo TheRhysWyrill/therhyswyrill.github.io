@@ -3,7 +3,7 @@ layout: review
 date: 2018-10-18
 game_title: "Titanfall 2"
 permalink: /reviews/titanfall-2/
-verdict: "Recommended"
+verdict: recommended
 platform: "Xbox One"
 release_year: 2016
 genre: "Shooter"

@@ -3,7 +3,7 @@ layout: review
 date: 2018-11-12
 game_title: "Underhero"
 permalink: /reviews/underhero/
-verdict: "Recommended"
+verdict: recommended
 platform: "PC"
 release_year: 2018
 genre: "Action, RPG"

@@ -3,7 +3,7 @@ layout: review
 date: 2019-10-08
 game_title: "The Legend of Zelda: Breath of the Wild"
 permalink: /reviews/the-legend-of-zelda-breath-of-the-wild/
-verdict: "Recommended"
+verdict: recommended
 platform: "Wii U"
 release_year: 2017
 genre: "Action, Adventure"

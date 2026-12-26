@@ -3,7 +3,7 @@ layout: review
 date: 2019-04-13
 game_title: "Space Hulk: Deathwing"
 permalink: /reviews/space-hulk-deathwing/
-verdict: "Recommended"
+verdict: recommended
 platform: "PC"
 release_year: 2016
 genre: "Shooter"

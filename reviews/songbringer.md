@@ -3,7 +3,7 @@ layout: review
 date: 2018-09-21
 game_title: "Songbringer"
 permalink: /reviews/songbringer/
-verdict: "Recommended"
+verdict: recommended
 platform: "Xbox One"
 release_year: 2017
 genre: "Action, Adventure"

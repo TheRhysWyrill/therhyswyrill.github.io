@@ -3,7 +3,7 @@ layout: review
 date: 2019-09-21
 game_title: "Tales from Space: About a Blob"
 permalink: /reviews/tales-from-space-about-a-blob/
-verdict: "Recommended"
+verdict: recommended
 platform: "PS3"
 release_year: 2011
 genre: "Platformer, Puzzle"

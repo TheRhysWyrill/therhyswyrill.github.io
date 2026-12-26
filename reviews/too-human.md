@@ -3,7 +3,7 @@ layout: review
 date: 2018-12-01
 game_title: "Too Human"
 permalink: /reviews/too-human/
-verdict: "Recommended"
+verdict: recommended
 platform: "Xbox 360"
 release_year: 2007
 genre: "Action, RPG"

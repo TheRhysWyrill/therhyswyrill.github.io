@@ -3,7 +3,7 @@ layout: review
 date: 2018-11-11
 game_title: "Stories: The Path of Destinies"
 permalink: /reviews/stories-the-path-of-destinies/
-verdict: "Recommended"
+verdict: recommended
 platform: "PC"
 release_year: 2016
 genre: "Action, RPG"

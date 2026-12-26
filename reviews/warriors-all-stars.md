@@ -3,7 +3,7 @@ layout: review
 date: 2019-09-21
 game_title: "Warriors All-Stars"
 permalink: /reviews/warriors-all-stars/
-verdict: "Recommended"
+verdict: recommended
 platform: "PC"
 release_year: 2017
 genre: "Action"
