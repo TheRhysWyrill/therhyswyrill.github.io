@@ -1,0 +1,76 @@
+name: Sync Compatibility Sheets
+
+on:
+  # Run it by hand straight after editing a sheet, so the site shows the change
+  # without waiting for the next scheduled run.
+  workflow_dispatch:
+
+  # A report landing in the sheet asks for a run of its own, so the committed
+  # review queue catches up in a minute rather than at the next hourly run.
+  # The Apps Script sends this once the row is written, and the group below
+  # queues it behind any run already in progress instead of racing it.
+  repository_dispatch:
+    types: [report-submitted]
+
+  # Hourly, not more often: every run that finds a change commits, and every
+  # commit rebuilds the site, so a tighter schedule would spend most of its
+  # runs rewriting identical JSON. A sheet edit published straight away is
+  # what workflow_dispatch is for, and a report what the dispatch is for.
+  schedule:
+    - cron: '7 * * * *'
+
+permissions:
+  contents: write
+
+# Two runs overlapping would race on the same files and on the push.
+concurrency:
+  group: sync-compatibility-sheets
+  cancel-in-progress: false
+
+jobs:
+  sync-sheets:
+    runs-on: ubuntu-latest
+    # Thirty-odd published tabs at four at a time; a slow Google is the only
+    # reason this would take more than a minute.
+    timeout-minutes: 15
+
+    steps:
+    - name: Checkout Repository
+      uses: actions/checkout@v4
+
+    # The script is standard library only, so there is nothing to install.
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: '3.x'
+
+    - name: Snapshot Sheets
+      run: python fetch_sheets.py
+
+    - name: Commit and Push Changes
+      run: |
+        git config --global user.name "github-actions[bot]"
+        git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+        git add assets/data/compat_sheets_*.json assets/data/compat_reports.json
+        if git diff --staged --quiet; then
+          echo "No sheet changes. Skipping commit."
+        else
+          git commit -m "chore: auto-update compatibility sheet snapshots [skip ci]"
+          # Another run, or a hand push, can land on master while this job
+          # works: rebase onto whatever is there and retry instead of failing.
+          for attempt in 1 2 3 4 5; do
+            git fetch --quiet origin master
+            if ! git rebase --quiet origin/master; then
+              echo "Could not rebase onto origin/master."
+              exit 1
+            fi
+            if git push --quiet origin HEAD:master; then
+              echo "Pushed on attempt $attempt."
+              exit 0
+            fi
+            echo "Push attempt $attempt rejected; retrying in $((attempt * 5))s."
+            sleep $((attempt * 5))
+          done
+          echo "Could not push after 5 attempts."
+          exit 1
+        fi

@@ -1,0 +1,42 @@
+name: Check Reviews Are Tracked
+
+# A review only reaches the live site if Git tracks it. One review went
+# missing before because a .gitignore rule matched it: it was never committed
+# and the build silently left it out. This workflow fails if any file under
+# reviews/ is ignored by Git or not tracked, so that cannot happen again.
+#
+# Nothing to install: the script uses the git command line and the Python
+# standard library only.
+
+on:
+  push:
+    paths:
+      - 'reviews/**'
+      - '.gitignore'
+      - 'check_review_tracking.py'
+      - '.github/workflows/check_review_tracking.yml'
+  pull_request:
+    paths:
+      - 'reviews/**'
+      - '.gitignore'
+      - 'check_review_tracking.py'
+      - '.github/workflows/check_review_tracking.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tracked:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+
+      - name: Every file under reviews/ is tracked by Git
+        run: python check_review_tracking.py

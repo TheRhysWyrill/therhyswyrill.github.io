@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="googlebot" content="noindex">
+<title>Privacy Policy — CardFarmer: Steam Cards</title>
+<style>
+:root{color-scheme:light dark;--bg:#f7f5ef;--card:#fffdf7;--ink:#1c1b18;--dim:#5d5a52;--line:#d8d2c4;--accent:#2f5d50;--code:#eee9dd}
+@media (prefers-color-scheme:dark){:root{--bg:#15171a;--card:#1d2024;--ink:#eeeae0;--dim:#b3aea2;--line:#353a41;--accent:#8fc7b3;--code:#2a2e33}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;line-height:1.65;font-size:16px}
+main{max-width:780px;margin:0 auto;padding:48px 22px 64px}
+.eyebrow{margin:0 0 8px;color:var(--accent);font-size:.76rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase}
+h1{margin:0;font-size:clamp(2rem,6vw,2.6rem);line-height:1.15;letter-spacing:-.02em}
+.lede{margin:8px 0 24px;color:var(--dim);font-size:1.08rem}
+.meta{margin:0 0 24px;padding:14px 18px;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:8px;font-size:.94rem}
+.meta div{margin:2px 0}
+.box{margin:22px 0 28px;padding:18px 20px;background:var(--card);border:1px solid var(--line);border-radius:8px}
+.box p{margin:0}
+h2{margin:34px 0 10px;font-size:1.22rem;line-height:1.3}
+p{margin:0 0 14px}
+ul{margin:8px 0 14px;padding-left:1.25rem}
+li{margin:0 0 6px}
+a{color:var(--accent);text-underline-offset:2px}
+code{padding:1px 5px;background:var(--code);border-radius:4px;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.92em;overflow-wrap:anywhere}
+footer{margin-top:40px;padding-top:16px;border-top:1px solid var(--line);color:var(--dim);font-size:.88rem}
+@media print{body{background:#fff;color:#000}main{max-width:none;padding:0}.box,.meta{break-inside:avoid}}
+</style>
+</head>
+<body>
+<main>
+<p class="eyebrow">The Playability Report · Android app privacy policy</p>
+<h1>Privacy Policy</h1>
+<p class="lede">CardFarmer: Steam Cards</p>
+<div class="meta">
+<div><strong>App:</strong> CardFarmer: Steam Cards</div>
+<div><strong>Package:</strong> <code>com.trw.steamidler</code></div>
+<div><strong>Last updated:</strong> 28 December 2026</div>
+</div>
+
+<div class="box"><p><strong>The short version:</strong> CardFarmer: Steam Cards needs a Steam account and an internet connection. Sign-in, Steam Guard, card farming, inventory, prices and market sales go directly between your phone and Valve's Steam servers. The developer has no server and does not receive your data. The app has no ads, analytics or crash reporting. Your Steam session and app data stay on your phone.</p></div>
+
+<h2>Who runs this app</h2>
+<p>CardFarmer: Steam Cards is an Android app made by Rhys Wyrill, an individual developer. For anything in this policy, including a privacy request, contact <a href="mailto:rhyswyrill@gmail.com">rhyswyrill@gmail.com</a>.</p>
+<p>This policy covers the CardFarmer: Steam Cards app only. It does not cover The Playability Report website, Valve's services or any other app.</p>
+
+<h2>Steam sign-in and your password</h2>
+<p>CardFarmer uses your Steam account so it can farm card drops and read your Steam inventory. When you sign in, the Steam account name and password you type are sent directly from your phone to Steam to start a Steam session. <strong>The app does not save your password.</strong> The password is cleared from the sign-in screen after the attempt.</p>
+<p>If Steam Guard is active, you approve the sign-in in the Steam mobile app or type the code. Steam may return Steam Guard data, which the app can save on this phone so you do not need to repeat that step. After sign-in, Steam returns sign-in tokens. The app saves a Steam login token and an optional Steam Community web token on this phone so you do not need to type your password again. These values go only to Valve's Steam servers when the app connects; they are never sent to the developer.</p>
+
+<h2>What the app does online with Steam</h2>
+<ul>
+<li><strong>Sign-in:</strong> sends your account name, password and, if needed, Steam Guard code directly to Steam.</li>
+<li><strong>Card farming:</strong> keeps a Steam session open, idles games and reads card-drop progress so Steam can grant trading cards.</li>
+<li><strong>Inventory and value:</strong> reads your Steam profile, inventory, badges and card data for the Farm and Value screens. When you are signed in, your "My Steam" inventory value is read with your session and is not saved to phone storage.</li>
+<li><strong>Prices:</strong> asks the Steam Community Market for item prices in the currency you choose.</li>
+<li><strong>Price alerts:</strong> about every 6 hours, if the phone has internet, asks the Steam market for the current price of each item you watch and shows a local notification when a target is reached.</li>
+<li><strong>Selling cards:</strong> only when you start a sale, the app sends Steam Community Market requests to list or sell the cards you choose. Steam may ask you to confirm each sale in the Steam mobile app.</li>
+</ul>
+<p>These requests go directly from your phone to Valve's Steam servers. Valve receives what you send and standard request information such as your IP address and request headers, and handles it under the <a href="https://store.steampowered.com/privacy_agreement/">Steam Privacy Policy</a>. The developer has no server, does not see these requests and does not receive a copy.</p>
+
+<h2>What the app stores on your phone</h2>
+<p>The app keeps its data in private app storage files on this device. Other apps cannot read them, and Android backup is turned off (<code>android:allowBackup="false"</code>), so Android does not copy them into cloud backup.</p>
+<ul>
+<li><strong><code>steam_idler</code>:</strong> your Steam account name, Steam ID, Steam login token (<code>client_token</code>), optional Steam Community web token, Steam Guard data, your maximum farming limit, your haptics setting, and a flag that records whether the app has asked for notification permission.</li>
+<li><strong><code>value_store</code>:</strong> the public lookup you typed, the looked-up Steam profile details and inventory item list, a last-updated time, your selected currency, and your price alerts (item name, app ID, market item name, alert type, target price, starting price, drop percent, currency, creation time and triggered state).</li>
+<li><strong><code>price_cache</code>:</strong> cached Steam market price quotes (lowest price, median price, highest buy order and fetch times) keyed by currency and item.</li>
+<li><strong>Local scheduling records:</strong> Android WorkManager keeps local records for the 6-hour price-alert check.</li>
+</ul>
+<p>The app does not save your Steam password. It does not store your card or bank details, and it has no ads, analytics or crash reporting.</p>
+
+<h2>Permissions</h2>
+<ul>
+<li><code>INTERNET</code> — to connect to Steam for sign-in, farming, inventory, prices, alerts and card sales.</li>
+<li><code>ACCESS_NETWORK_STATE</code> — to know when the phone has internet before connecting or checking alerts.</li>
+<li><code>FOREGROUND_SERVICE</code> and <code>FOREGROUND_SERVICE_DATA_SYNC</code> — to keep card farming running while the app is in the background, with an ongoing notification.</li>
+<li><code>POST_NOTIFICATIONS</code> — optional; used for the ongoing farming notification and local price-alert notifications if you allow it.</li>
+</ul>
+<p>The app does not ask for access to your contacts, location, camera, microphone, photos or files.</p>
+
+<h2>Signing out and deleting your data</h2>
+<p>Signing out removes your Steam account name, Steam ID, login token and Community web token from the app. Your Steam Guard data and maximum farming limit stay on the phone until you clear app data or uninstall the app, so a later sign-in can reuse them.</p>
+<p>To delete all local data, open Android Settings, go to Apps, choose CardFarmer, then Storage, and tap Clear storage; or uninstall the app. This also removes saved profile lookups, alerts, cached prices and the local scheduling records. Because the developer holds no copy of your data, there is nothing for the developer to delete. Steam account data and Steam Market activity are held by Valve; use your Steam account settings or contact Valve for requests about that data.</p>
+
+<h2>Third parties</h2>
+<p>The app communicates only with Valve's Steam services. It includes no advertising, analytics, crash-reporting, billing or social-media SDKs. The developer does not sell your data and does not receive it.</p>
+
+<h2>Children</h2>
+<p>This app is a general-audience utility and is not directed at children. The developer does not knowingly collect personal data from children. If you believe a child has used the app in a way that raises a privacy concern, contact <a href="mailto:rhyswyrill@gmail.com">rhyswyrill@gmail.com</a>.</p>
+
+<h2>Changes to this policy</h2>
+<p>If a future version changes how the app uses data, for example a new feature or third-party service, this page will be updated and the date at the top changed before that version is released.</p>
+
+<h2>Contact</h2>
+<p>Questions about this policy or about CardFarmer: Steam Cards: <a href="mailto:rhyswyrill@gmail.com">rhyswyrill@gmail.com</a>.</p>
+
+<footer>
+<p>This page is an app-specific privacy policy for CardFarmer: Steam Cards. It is kept separate from the website privacy policy and is not linked from the site menu.</p>
+</footer>
+</main>
+</body>
+</html>
