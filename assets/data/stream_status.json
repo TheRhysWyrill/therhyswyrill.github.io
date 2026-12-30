@@ -1,16 +1,11 @@
 {
-  "isLive": true,
-  "checkedAt": "2026-12-30T01:36:29Z",
-  "stream": {
-    "title": "The House of the Dead: Overkill | Two Agents, One Night, Plenty of Dead",
-    "game": "Games + Demos",
-    "viewers": 1,
-    "startedAt": "2026-12-29T23:23:39Z"
-  },
+  "isLive": false,
+  "checkedAt": "2026-12-30T08:37:37Z",
+  "stream": null,
   "latestVod": {
     "id": "2972600564",
     "title": "The House of the Dead: Overkill | Two Agents, One Night, Plenty of Dead",
     "createdAt": "2026-12-29T23:23:44Z",
-    "lengthSeconds": 7964
+    "lengthSeconds": 10650
   }
 }
