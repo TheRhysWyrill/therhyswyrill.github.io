@@ -53,8 +53,11 @@ def log(message):
 
 
 def count_completed(csv_path):
-    """Count .Completed and .Revisited tags, then add the 3 extra completions."""
-    total = EXTRA_COMPLETIONS
+    """Return total completions, unique games completed, and revisits.
+
+    Each .Completed row is one game; the 3 extra channel completions count as
+    games too. Every .Revisited row adds one more completion on top.
+    """
     completed = revisited = 0
     with open(csv_path, encoding="utf-8-sig", newline="") as f:
         reader = csv.DictReader(f)
@@ -66,8 +69,9 @@ def count_completed(csv_path):
                 completed += 1
             if ".revisited" in tags:
                 revisited += 1
-    total += completed + revisited
-    return total, completed, revisited
+    unique_games = completed + EXTRA_COMPLETIONS
+    total = unique_games + revisited
+    return total, unique_games, revisited
 
 
 def git(args, *, input_data=None, env=None, check=True):
@@ -79,11 +83,12 @@ def git(args, *, input_data=None, env=None, check=True):
     return result
 
 
-def push_files(target, csv_bytes):
+def push_files(unique_games, revisits, csv_bytes):
     """Create and push a commit with the stripped CSV and stats file if needed."""
     env = os.environ.copy()
     env["GIT_TERMINAL_PROMPT"] = "0"
     env["GCM_INTERACTIVE"] = "never"
+    target = unique_games + revisits
 
     for attempt in range(1, 5):
         git(["fetch", "origin", "master"], env=env)
@@ -91,9 +96,14 @@ def push_files(target, csv_bytes):
 
         raw = git(["show", f"{parent}:{STATS_REL}"], env=env).stdout
         stats = json.loads(raw.decode("utf-8"))
-        stats_changed = stats.get("games_completed") != target
+        wanted = {
+            "games_completed": target,
+            "games_completed_unique": unique_games,
+            "revisits": revisits,
+        }
+        stats_changed = any(stats.get(key) != value for key, value in wanted.items())
         if stats_changed:
-            stats["games_completed"] = target
+            stats.update(wanted)
             stats_data = (json.dumps(stats, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
 
         remote_csv = git(["show", f"{parent}:{CSV_REL}"], env=env, check=False)
@@ -118,7 +128,8 @@ def push_files(target, csv_bytes):
             tree = git(["write-tree"], env=index_env).stdout.decode().strip()
 
         commit = git(
-            ["commit-tree", tree, "-p", parent, "-m", f"chore: update completed games count to {target}"],
+            ["commit-tree", tree, "-p", parent, "-m",
+             f"chore: update completed games count to {target} ({unique_games} unique games + {revisits} revisits)"],
             env=env,
         ).stdout.decode().strip()
 
@@ -133,9 +144,10 @@ def push_files(target, csv_bytes):
 def run_once():
     csv_path = Path(os.environ.get("PLAYNITE_CSV", str(DEFAULT_CSV)))
     try:
-        total, completed, revisited = count_completed(csv_path)
+        total, unique_games, revisits = count_completed(csv_path)
         csv_bytes = csv_path.read_bytes()
-        result = push_files(total, csv_bytes)
+        result = push_files(unique_games, revisits, csv_bytes)
+        split = f"{unique_games} unique games + {revisits} revisits"
         if result:
             commit, stats_changed, csv_changed = result
             changed = []
@@ -143,14 +155,11 @@ def run_once():
                 changed.append("csv")
             if stats_changed:
                 changed.append("count")
-            message = (
-                f"updated {', '.join(changed)} to {total} "
-                f"({completed} completed + {revisited} revisited + {EXTRA_COMPLETIONS}) in {commit[:7]}"
-            )
+            message = f"updated {', '.join(changed)} to {total} completions ({split}) in {commit[:7]}"
             say(message)
             log(message)
         else:
-            message = f"unchanged at {total} ({completed} completed + {revisited} revisited + {EXTRA_COMPLETIONS})"
+            message = f"unchanged at {total} completions ({split})"
             if "--verbose" in sys.argv:
                 say(message)
             log(message)

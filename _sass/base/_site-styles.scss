@@ -419,6 +419,28 @@ a.backlog-stat {
     &.backlog-stat-notrec { color: #e07a7a; }
 }
 
+/* Completions pill: total on top, the unique-games + revisits split under it. */
+.backlog-stat-split {
+    flex-direction: column;
+    align-items: center;
+    gap: 1px;
+    white-space: normal;
+    text-align: center;
+    border-radius: 14px;
+}
+
+.backlog-stat-main {
+    display: inline-flex;
+    align-items: center;
+    white-space: nowrap;
+}
+
+.backlog-stat-sub {
+    font-size: 11px;
+    line-height: 14px;
+    color: #8f99a5;
+}
+
 /* About-page milestone stats (computed at build in pages/about.md) */
 .about-milestones {
     display: flex;
@@ -452,6 +474,13 @@ a.backlog-stat {
     font-size: 13px;   
     line-height: 16px; 
     color: #b6bfc9;
+}
+
+.milestone-sub {
+    font-size: 11px;
+    line-height: 15px;
+    color: #8f99a5;
+    text-align: center;
 }
 
 /* Homepage "Latest from the Vault" strip (fed by latest_videos.json) */
@@ -5035,6 +5064,12 @@ body .site-header nav ul.navbar-dropdown li > a[aria-current="page"]::after { di
 .numbers-page .milestone-label {
     font-size: 12px;
     line-height: 16px;
+    text-align: center;
+}
+
+.numbers-page .milestone-sub {
+    font-size: 11px;
+    line-height: 15px;
     text-align: center;
 }
 

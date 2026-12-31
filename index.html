@@ -105,7 +105,10 @@ layout: default
         {% comment %} Completed count lives in _data/stats.json and is updated
            automatically by sync_completed_count.py from the Playnite completed
            and revisited tags, plus 3 channel completions no longer owned. {% endcomment %}
-        <span class="backlog-stat"><strong>{{ site.data.stats.games_completed }}</strong>&nbsp;games completed</span>
+        <span class="backlog-stat backlog-stat-split">
+            <span class="backlog-stat-main"><strong>{{ site.data.stats.games_completed }}</strong>&nbsp;games completed</span>
+            <span class="backlog-stat-sub">{{ site.data.stats.games_completed_unique }} unique games + {{ site.data.stats.revisits }} revisits</span>
+        </span>
         <a class="backlog-stat backlog-stat-rec" href="/reviews/?verdict=recommended" title="Show all recommended reviews">&#10003;&nbsp;{{ rec_count }} recommended</a>
         <a class="backlog-stat backlog-stat-unsure" href="/reviews/?verdict=not-sure" title="Show all reviews I'm not sure about">?&nbsp;{{ unsure_count }} not sure</a>
         <a class="backlog-stat backlog-stat-notrec" href="/reviews/?verdict=not-recommended" title="Show all not-recommended reviews">&#10007;&nbsp;{{ notrec_count }} not recommended</a>

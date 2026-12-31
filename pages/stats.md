@@ -123,6 +123,7 @@ seo_description: "The Playability Report in statistics: every review, verdict, w
                 <div class="milestone-card" role="listitem">
                     <span class="milestone-num">{{ site.data.stats.games_completed }}</span>
                     <span class="milestone-label">games completed</span>
+                    <span class="milestone-sub">{{ site.data.stats.games_completed_unique }} unique games + {{ site.data.stats.revisits }} revisits</span>
                 </div>
                 <div class="milestone-card" role="listitem">
                     <span class="milestone-num">{{ total_words }}</span>
