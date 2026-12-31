@@ -35652,6 +35652,23 @@
     "publisher": "Activision, FromSoftware",
     "year": 2004
    },
+   "The Lord of the Rings: The Return of the King": {
+    "alt": [
+     "Der Herr der Ringe: Die Rückkehr des Königs",
+     "O Senhor dos Anéis: O Regresso do Rei",
+     "Le Seigneur des Anneaux : Le Retour du Roi",
+     "LotR: RotK",
+     "O Senhor dos Anéis: O Retorno do Rei"
+    ],
+    "cover": "https://images.igdb.com/igdb/image/upload/t_cover_big/co20of.jpg",
+    "developer": "EA Redwood Shores",
+    "genres": [
+     "Hack and slash/Beat 'em up",
+     "Adventure"
+    ],
+    "publisher": "Aspyr Media, Electronic Arts",
+    "year": 2003
+   },
    "The Lord of the Rings: The Third Age": {
     "alt": [
      "LE SEIGNEUR DES ANNEAUX : Le Tiers Age",
@@ -44882,6 +44899,6 @@
    }
   }
  },
- "updated": "2026-12-30T11:23:38Z",
+ "updated": "2026-12-31T11:42:25Z",
  "version": 4
 }
