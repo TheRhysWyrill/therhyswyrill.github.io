@@ -34497,6 +34497,20 @@
     "publisher": "Pacific Century CyberWorks, Interplay Entertainment, Virgin Interactive Entertainment, Interplay",
     "year": 2001
    },
+   "Baldur's Gate: Dark Alliance II": {
+    "alt": [
+     "Baldur's Gate: Dark Alliance 2"
+    ],
+    "cover": "https://images.igdb.com/igdb/image/upload/t_cover_big/co1tb2.jpg",
+    "developer": "Black Isle Studios",
+    "genres": [
+     "Role-playing (RPG)",
+     "Hack and slash/Beat 'em up",
+     "Adventure"
+    ],
+    "publisher": "Acclaim Entertainment, Interplay Entertainment",
+    "year": 2004
+   },
    "Black": {
     "cover": "https://images.igdb.com/igdb/image/upload/t_cover_big/co8c32.jpg",
     "developer": "Criterion Games",
@@ -44899,6 +44913,6 @@
    }
   }
  },
- "updated": "2026-12-31T11:42:25Z",
+ "updated": "2027-01-01T11:55:44Z",
  "version": 4
 }
