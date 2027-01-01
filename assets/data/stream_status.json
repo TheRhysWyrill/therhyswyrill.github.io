@@ -1,16 +1,11 @@
 {
-  "isLive": true,
-  "checkedAt": "2027-01-01T03:56:58Z",
-  "stream": {
-    "title": "Lost Brothers, Mask of Mists, Heal and Gunstoppable | Indie Adventures, From Quiet to Gunfire",
-    "game": "Games + Demos",
-    "viewers": 1,
-    "startedAt": "2026-12-31T23:50:56Z"
-  },
+  "isLive": false,
+  "checkedAt": "2027-01-01T12:22:04Z",
+  "stream": null,
   "latestVod": {
     "id": "2974477997",
     "title": "Lost Brothers, Mask of Mists, Heal and Gunstoppable | Indie Adventures, From Quiet to Gunfire",
     "createdAt": "2026-12-31T23:51:01Z",
-    "lengthSeconds": 14757
+    "lengthSeconds": 17913
   }
 }
