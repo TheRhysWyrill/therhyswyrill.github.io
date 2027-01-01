@@ -17,6 +17,16 @@ position: 6
 
 <div class="about-archive-container" markdown="1">
 
+## About Me
+
+I'm Rhys Wyrill, and I go by TRW online. I live in York, England. I'm a variety streamer, an emulation tester and a hobbyist developer. I play games from every generation, from old classics to new releases, and I own almost every console.
+
+I stream most evenings, UK time, with no fixed schedule, on Twitch and YouTube. My streams cover full playthroughs, first looks and backlog picks. Every game I finish goes into the archive, and I write a review for it when I can.
+
+Away from the games I like to tinker. I built Crosscut, a small desktop tool for cutting long recordings without re-encoding. I keep a list of Proton video fixes and tinker with RetroArch. I also make small puzzle games for Android. When I'm not playing or building, I watch a lot of anime. You can find my code on [GitHub](https://github.com/TheRhysWyrill).
+
+---
+
 ## The Content Ecosystem
 
 Whether you’re here for live streams, hardware testing, or long-form critiques, this site is the ultimate archive for all my projects:
