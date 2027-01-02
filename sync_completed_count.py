@@ -2,8 +2,8 @@
 
 The Playnite Auto Library Exporter writes a stripped CSV at
 _data/completed_games.csv holding only entries tagged .Completed or .Revisited,
-then runs this script. The script counts those tags, adds the 3 channel
-completions that are no longer owned, and pushes only
+then runs this script. The script counts those tags, adds the 2 channel
+completions that are no longer owned (Dummy Life and Battle for LA), and pushes only
 _data/completed_games.csv and _data/stats.json when either differs from the
 remote copy. It does not touch the rest of the working tree, so local edits and
 untracked files are left alone.
@@ -27,7 +27,8 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parent
 STATS_REL = "_data/stats.json"
 CSV_REL = "_data/completed_games.csv"
-EXTRA_COMPLETIONS = 3
+# Dummy Life and Battle for LA: channel completions no longer owned.
+EXTRA_COMPLETIONS = 2
 DEFAULT_CSV = REPO_ROOT / CSV_REL
 LOG_PATH = Path(tempfile.gettempdir()) / "trw_completed_count_sync.log"
 GIT = shutil.which("git") or "git"
@@ -55,7 +56,7 @@ def log(message):
 def count_completed(csv_path):
     """Return total completions, unique games completed, and revisits.
 
-    Each .Completed row is one game; the 3 extra channel completions count as
+    Each .Completed row is one game; the 2 extra channel completions count as
     games too. Every .Revisited row adds one more completion on top.
     """
     completed = revisited = 0
