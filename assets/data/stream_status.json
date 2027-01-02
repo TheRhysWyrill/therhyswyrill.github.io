@@ -1,16 +1,11 @@
 {
-  "isLive": true,
-  "checkedAt": "2027-01-02T01:17:34Z",
-  "stream": {
-    "title": "Gunstoppable, Heal and Doodle God | Guns, a Cane and Four Elements",
-    "game": "Games + Demos",
-    "viewers": 2,
-    "startedAt": "2027-01-01T22:59:52Z"
-  },
+  "isLive": false,
+  "checkedAt": "2027-01-02T07:52:11Z",
+  "stream": null,
   "latestVod": {
     "id": "2975331993",
     "title": "Gunstoppable, Heal and Doodle God | Guns, a Cane and Four Elements",
     "createdAt": "2027-01-01T22:59:58Z",
-    "lengthSeconds": 8256
+    "lengthSeconds": 23699
   }
 }
