@@ -1,11 +1,16 @@
 {
-  "isLive": false,
-  "checkedAt": "2027-01-01T12:22:04Z",
-  "stream": null,
+  "isLive": true,
+  "checkedAt": "2027-01-02T01:17:34Z",
+  "stream": {
+    "title": "Gunstoppable, Heal and Doodle God | Guns, a Cane and Four Elements",
+    "game": "Games + Demos",
+    "viewers": 2,
+    "startedAt": "2027-01-01T22:59:52Z"
+  },
   "latestVod": {
-    "id": "2974477997",
-    "title": "Lost Brothers, Mask of Mists, Heal and Gunstoppable | Indie Adventures, From Quiet to Gunfire",
-    "createdAt": "2026-12-31T23:51:01Z",
-    "lengthSeconds": 17913
+    "id": "2975331993",
+    "title": "Gunstoppable, Heal and Doodle God | Guns, a Cane and Four Elements",
+    "createdAt": "2027-01-01T22:59:58Z",
+    "lengthSeconds": 8256
   }
 }
